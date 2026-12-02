@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kịch bản Prima Bay</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kịch bản Prima Bay">
+<meta name="theme-color" content="#164447">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: thẻ kịch bản cầm tay khi gọi — ngắn, rõ, bấm là ra câu tiếp theo
+   IDEA: sổ tay telesale có ngã rẽ: câu sale nói ở trên, các câu khách trả lời là nút rẽ nhánh
+   PICTURE: thẻ "Sale nói" lớn + các nút trả lời của khách; sơ đồ tổng dạng cây
+   COLOUR and TYPE: nền trắng, chữ tối, đỏ đô điểm nhấn, xanh nhạt cho câu khách; Be Vietnam Pro
+   LAYOUT: một cột, tối đa 760px, thanh tab trên, mobile không tràn ngang */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16181b);--ink:light-dark(#1d2127,#e9ebee);--mut:light-dark(#5d6570,#a3aab3);--line:light-dark(#e4e6ea,#2c3036);--card:light-dark(#f6f6ee,#1f2227);--acc:light-dark(#164447,#8bbebf);--onacc:light-dark(#ffffff,#0e2a2c);--coral:light-dark(#e5765b,#f0a08b);--accs:light-dark(#eef5f4,#18302f);--cus:light-dark(#fcece6,#33231d);--cusi:light-dark(#a8452c,#f3b39f);--warn:light-dark(#fff6dc,#33290f);--warni:light-dark(#6b4e00,#f0d27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 60px}
+header{padding:22px 0 10px}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.1;margin:0 0 4px;text-wrap:balance}
+.sub{color:var(--mut);font-size:14px;margin:0}
+nav{position:sticky;top:0;background:var(--bg);z-index:5;display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line)}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;font-weight:500;padding:9px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px}
+nav a.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+section{display:none;padding-top:18px}section.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--mut);margin-bottom:10px}
+.crumb button{border:0;background:none;color:var(--mut);font:inherit;padding:2px 4px;cursor:pointer;text-decoration:underline}
+.step{font-size:13px;font-weight:600;color:var(--acc);margin:0 0 4px}
+.say{background:var(--accs);border-radius:14px;padding:16px 18px;margin:8px 0 12px}
+.say p{margin:0 0 10px;font-size:17px}.say p:last-child{margin:0}
+.lbl{font-size:13px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+.tip{background:var(--card);border-radius:10px;padding:10px 14px;font-size:14.5px;color:var(--mut);margin:8px 0}
+.tip b{color:var(--ink)}
+.todo{background:var(--warn);color:var(--warni);border-radius:6px;padding:1px 6px;font-weight:600;font-size:.92em;white-space:nowrap}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;width:100%;min-height:48px;padding:11px 14px;border-radius:12px;border:1px solid transparent;background:var(--cus);color:var(--cusi);font:500 15.5px/1.4 inherit;font-family:inherit;cursor:pointer}
+.opt::after{content:"›";margin-left:auto;font-size:22px;line-height:1}
+.opt.obj{background:var(--card);color:var(--ink);border-color:var(--line)}
+.opt:focus-visible,nav a:focus-visible,.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px inherit;font-family:inherit;cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.end{border-left:4px solid var(--acc);padding-left:12px}
+ul.chk{padding-left:20px;margin:6px 0}ul.chk li{margin:4px 0}
+.tree{list-style:none;padding:0;margin:0}
+.tree ul{list-style:none;padding-left:18px;margin:4px 0 4px 8px;border-left:2px solid var(--line)}
+.tree li{margin:6px 0}
+.node{display:inline-block;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px;font:600 15px inherit;font-family:inherit;cursor:pointer;min-height:40px}
+.node.e{border-color:var(--acc);color:var(--acc)}
+.edge{display:block;font-size:13px;color:var(--cusi);margin:2px 0}
+.ref{font-size:13px;color:var(--mut);font-weight:400}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.big{font-size:clamp(26px,6vw,36px);font-weight:700;line-height:1.1;color:var(--acc)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}
+.pill{display:inline-flex;gap:6px;flex-wrap:wrap}
+.pill button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}
+.pill button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.full article{border-bottom:1px solid var(--line);padding:10px 0 14px}
+.note{font-size:13px;color:var(--mut);margin-top:24px}
+.scroll{overflow-x:auto}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:2px 0 10px}.steps span{height:6px;border-radius:3px;background:var(--line)}.steps span.on{background:var(--acc)}
+.q{font-size:15px;font-weight:700;margin:18px 0 8px}.q.neg{color:var(--mut)}
+.opt{align-items:flex-start;padding:12px 14px}.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--cusi);color:var(--bg);font-weight:700;font-size:14px}
+.opt.obj .k{background:var(--mut)}.ot{display:block;font-size:16px;font-weight:600}.ot small{display:block;font-weight:400;font-size:13px;opacity:.8;margin-top:2px}
+.donebox{margin-top:16px;padding:16px;border-radius:14px;border:2px solid var(--acc)}.wide{width:100%;margin-top:10px;min-height:52px;font-size:17px;font-weight:600}
+.dock{display:none}body.ongoi .dock{display:block;position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);z-index:6;padding:10px max(4vw,14px)}
+.dw{max-width:760px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:6px}.dw .btn{min-height:52px;font-size:14.5px;font-weight:600;padding:6px 8px;line-height:1.2}.btn:disabled{opacity:.4}
+body.ongoi{padding-bottom:84px}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:20;align-items:flex-end;justify-content:center}.ov.on{display:flex}
+.sh{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:20px max(4vw,16px) 24px}
+textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.err{color:var(--acc);font-weight:600;min-height:1em}
+.gate{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;align-items:center;justify-content:center;padding:20px}.gate.on{display:flex}.gbox{width:100%;max-width:380px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30;max-width:90vw;text-align:center}.toast.on{opacity:1}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(130px,100%),1fr));gap:8px;margin:14px 0}.kp{background:var(--card);border-radius:12px;padding:10px 14px}.kp span{display:block;font-size:13px;color:var(--mut)}.kp b{font-size:26px}
+.leads{display:grid;gap:8px}.lead{display:block;text-align:left;width:100%;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;font:15px/1.45 inherit;font-family:inherit;cursor:pointer}
+.lead b{font-size:16px}.ld{display:block;color:var(--mut);font-size:14px;margin-top:3px}.ld.hen{color:var(--acc);font-weight:600}
+.tag{float:right;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px}.tag.hot{background:var(--coral);color:#fff}.tag.warm{background:var(--warn);color:var(--warni)}.tag.cold{background:var(--cus);color:var(--cusi)}.tag.none{background:var(--card);color:var(--mut)}td.n .ref{white-space:normal}.dq{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap;vertical-align:middle}.mc{border:0;background:none;padding:0;font:700 15px inherit;font-family:inherit;color:var(--acc);text-decoration:underline;cursor:pointer;white-space:nowrap;min-height:32px}
+@media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 4px}.mc{font-size:13.5px}}
+@media (prefers-reduced-motion:no-preference){#call .card{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Kịch bản gọi tư vấn Prima Bay Hạ Long</h1>
+<p class="sub">Team Việt Hoàng · Bấm theo câu khách trả lời để sang bước tiếp. Số liệu chính sách theo CSBH 11/2026, cần kiểm lại trước mỗi đợt gọi.</p>
+</header>
+<nav id="nav">
+<a href="#goi">Gọi theo nhánh</a><a href="#bao-cao">Khách của tôi</a><a href="#tong-hop" id="navth" hidden>Báo cáo team</a><a href="#so-do">Sơ đồ tổng</a><a href="#tu-choi">Xử lý từ chối</a><a href="#can-tot">Căn giá tốt</a><a href="#tinh-gia">Tính giá</a><a href="#dong-tien">Dòng tiền</a><a href="#tai-lieu">Tài liệu SRT</a><a href="#thong-tin">Thông tin dự án</a><a href="#day-du">Toàn bộ kịch bản</a>
+</nav>
+
+<section id="goi"><div id="call"></div>
+<div class="dock"><div class="dw"><button class="btn" id="backb">← Quay lại</button><button class="btn" id="newb">↺ Khách tiếp</button><button class="btn p" id="endb">Kết thúc & ghi chú</button></div></div>
+</section>
+<section id="bao-cao">
+<h2>Khách của tôi</h2>
+<p class="sub">Khách gửi về Google Sheet của anh Hoàng. Danh sách dưới đây là bản lưu trên máy này để mình xem lại.</p>
+<p>Đang dùng: <b id="meName"></b> <button class="btn" id="relog" style="min-height:36px;padding:4px 12px">Đổi người</button></p>
+<div class="kpi" id="mk"></div>
+<h3>Lịch hẹn sắp tới</h3><div id="mup" class="leads"></div>
+<h3>Tất cả khách đã gọi</h3>
+<input id="ms" placeholder="Tìm tên, số điện thoại, ghi chú" style="margin-bottom:8px">
+<div class="pill" id="mfl"></div>
+<div id="ml" class="leads" style="margin-top:10px"></div>
+</section>
+<section id="tong-hop">
+<h2>Báo cáo team</h2>
+<p class="sub">Chỉ hiện khi đăng nhập bằng số của anh Hoàng. Khách sale gửi về được ghi vào Google Sheet, tab Tổng hợp tự đếm theo từng sale: hôm nay, 7 ngày, tháng này, nóng, ấm, lạnh, hẹn đi xem.</p>
+<a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none;margin-top:10px" href="https://docs.google.com/spreadsheets/d/1eHWLI8HiiHpp1e1xsOrRT-9AOAv24bs0uZAbY-gsJpQ/edit">Mở Google Sheet báo cáo ↗</a>
+</section>
+<div class="gate" id="gate"><form class="gbox" id="gform"><h2>Kịch bản Prima Bay</h2><p class="sub">Nhập số điện thoại tư vấn viên để vào.</p><label for="gph">Số điện thoại</label><input id="gph" inputmode="tel" autocomplete="tel" placeholder="VD: 0375 247 858"><p class="err" id="gerr"></p><button class="btn p wide" type="submit">Vào kịch bản</button></form></div>
+<div class="ov" id="ov"><div class="sh" id="shb" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<section id="so-do">
+<h2>Sơ đồ rẽ nhánh cuộc gọi</h2>
+<p class="sub">Bấm vào ô bất kỳ để mở bước đó. Chữ xanh là câu khách trả lời.</p>
+<div id="tree" style="margin-top:12px"></div>
+</section>
+
+<section id="tu-choi">
+<h2>Xử lý từ chối</h2>
+<p class="sub">Khách nói gì ở bất kỳ bước nào, mở nhanh câu trả lời ở đây.</p>
+<div class="opts" id="objlist" style="margin-top:12px"></div>
+</section>
+
+<section id="can-tot">
+<h2>Căn giá tốt theo loại căn và view</h2>
+<p class="sub">Quỹ chung (giỏ hàng CĐT 01/12) và quỹ độc quyền SRT, chỉ căn còn hàng (<span id="cnt"></span> căn). Bấm mã căn để tính giá. View theo bảng lọc của team. Kiểm lại căn còn hàng trước khi báo khách.</p>
+<div class="bar" style="margin:4px 0 10px"><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://go.srtdongbac.vn/DqM9">Bảng hàng quỹ chung ↗</a><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://go.srtdongbac.vn/P2q8">Quỹ độc quyền SRT ↗</a><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://by.tn/z9iA">Tầm view theo tầng ↗</a></div>
+<div class="lbl">Nguồn căn</div><div class="pill" id="fsrc"></div>
+<div class="lbl">Loại căn</div><div class="pill" id="fl"></div>
+<div class="scroll" style="margin-top:14px"><table id="best"></table></div>
+<h3 id="lh"></h3>
+<div class="pill" id="fv"></div>
+<div class="scroll" style="margin-top:10px"><table id="lst"></table></div>
+<div class="bar"><button class="btn" id="more">Xem thêm</button></div>
+</section>
+
+<section id="tinh-gia">
+<h2>Tính nhanh giá theo phương thức thanh toán</h2>
+<p class="sub">Nhập giá niêm yết của căn (đã gồm VAT), hoặc bấm "Tính" ở tab Căn giá tốt để điền sẵn.</p>
+<div class="bar" style="margin:8px 0"><a class="btn p" style="display:inline-flex;align-items:center;text-decoration:none" href="https://viethoangub9889-ux.github.io/primabay-halong/#tinhgia">Công cụ tính giá web Prima Bay ↗</a><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="https://go.srtdongbac.vn/VZk1">Phiếu tính giá SRT ↗</a></div>
+<h3>Căn giá rẻ nhất theo loại căn và view</h3>
+<p class="sub">Gồm quỹ chung và quỹ độc quyền SRT. Bấm vào căn để tính giá ngay bên dưới.</p>
+<div id="cheap"></div>
+<div id="cu" class="tip" hidden style="margin-top:16px"></div>
+<label for="ny">Giá niêm yết (đồng)</label>
+<input id="ny" inputmode="numeric" value="3.057.961.223">
+<label><input type="checkbox" id="gt" style="width:auto;min-height:0"> Có người giới thiệu (giảm thêm 2%, hiện riêng)</label>
+<div class="scroll" style="margin-top:12px"><table id="pt"></table></div>
+<div class="tip"><b>Công thức:</b> Giá trước VAT = Niêm yết ÷ 1,1 → × (1 − CK phương thức) × (1 − 1% Early Bird) → Tổng HĐ = × 1,12 (VAT 10% + KPBT 2%). Chiết khấu nhân dồn, không cộng. Giá mặc định là căn mẫu P2-30-18 (2PN 56,86 m²) để kiểm công thức.</div>
+</section>
+
+<section id="dong-tien">
+<h2>Bài toán dòng tiền cho thuê (giả định)</h2>
+<p class="sub">Dùng để khách tự hình dung, không phải cam kết lợi nhuận. Mọi con số đều sửa được.</p>
+<div class="grid2">
+<div><label for="cg">Tổng giá trị HĐ (đồng)</label><input id="cg" inputmode="numeric" value="2.589.236.927"></div>
+<div><label for="cd">Giá thuê/đêm (đồng)</label><input id="cd" inputmode="numeric" value="1.250.000"></div>
+<div><label for="cv">Tỷ lệ vay (%)</label><input id="cv" inputmode="numeric" value="0"></div>
+<div><label for="cl">Lãi vay/năm (%)</label><input id="cl" inputmode="decimal" value="10"></div>
+<div><label for="cop">Chi phí vận hành (% doanh thu)</label><input id="cop" inputmode="numeric" value="30"></div>
+</div>
+<label>Tỷ lệ lấp đầy</label>
+<div class="pill" id="fill"></div>
+<div style="margin-top:16px"><div class="ref">Dòng tiền ròng ước tính / năm</div><div class="big" id="dres"></div><div id="dsub" class="sub"></div></div>
+<div class="tip"><b>Cách nói với khách:</b> "Đây là bài toán em giả định để anh/chị dễ hình dung, hiệu quả thực tế còn phụ thuộc vận hành và thị trường. Anh/chị muốn em thử thêm kịch bản lấp đầy thấp hơn để xem mức an toàn không ạ?"</div>
+</section>
+
+<section id="tai-lieu">
+<h2>Tài liệu dự án từ đại lý SRT</h2>
+<p class="sub">Các link này SRT cập nhật liên tục, luôn mở link để lấy bản mới nhất.</p>
+<h3>Bảng hàng</h3><div class="leads"><a class="lead" style="text-decoration:none" href="https://go.srtdongbac.vn/DqM9"><b>Bảng hàng quỹ chung</b><span class="ld">go.srtdongbac.vn/DqM9</span></a><a class="lead" style="text-decoration:none" href="https://go.srtdongbac.vn/P2q8"><b>Bảng hàng quỹ độc quyền SRT</b><span class="ld">go.srtdongbac.vn/P2q8</span></a><a class="lead" style="text-decoration:none" href="https://go.srtdongbac.vn/VZk1"><b>Phiếu tính giá (PTG)</b><span class="ld">go.srtdongbac.vn/VZk1</span></a><a class="lead" style="text-decoration:none" href="https://by.tn/8SKZ"><b>Link chỉ căn</b><span class="ld">by.tn/8SKZ</span></a></div>
+<h3>Mặt bằng & view</h3><div class="leads"><a class="lead" style="text-decoration:none" href="https://by.tn/P4IN"><b>Mặt bằng</b><span class="ld">by.tn/P4IN</span></a><a class="lead" style="text-decoration:none" href="https://by.tn/msfn"><b>Mặt bằng + phối cảnh</b><span class="ld">by.tn/msfn</span></a><a class="lead" style="text-decoration:none" href="https://by.tn/z9iA"><b>Tầm view theo khoảng tầng</b><span class="ld">by.tn/z9iA</span></a><a class="lead" style="text-decoration:none" href="https://by.tn/f0XH"><b>360 độ dự án</b><span class="ld">by.tn/f0XH</span></a><a class="lead" style="text-decoration:none" href="https://byvn.net/Bk0q"><b>360 nhà mẫu (1)</b><span class="ld">byvn.net/Bk0q</span></a><a class="lead" style="text-decoration:none" href="https://byvn.net/zGgH"><b>360 nhà mẫu (2)</b><span class="ld">byvn.net/zGgH</span></a></div>
+<h3>Tư vấn & ấn phẩm</h3><div class="leads"><a class="lead" style="text-decoration:none" href="https://canva.link/69pqnojis4i8b5v"><b>Salekit tư vấn Prima Bay (Canva)</b><span class="ld">canva.link/69pqnojis4i8b5v</span></a><a class="lead" style="text-decoration:none" href="https://by.tn/zodr"><b>Ấn phẩm</b><span class="ld">by.tn/zodr</span></a><a class="lead" style="text-decoration:none" href="https://byvn.net/8jpX"><b>Video dự án</b><span class="ld">byvn.net/8jpX</span></a><a class="lead" style="text-decoration:none" href="https://byvn.net/1Szn"><b>Video nhà mẫu</b><span class="ld">byvn.net/1Szn</span></a><a class="lead" style="text-decoration:none" href="https://byvn.net/BMRZ"><b>Brand Guideline</b><span class="ld">byvn.net/BMRZ</span></a><a class="lead" style="text-decoration:none" href="https://by.tn/kG6l"><b>Đào tạo</b><span class="ld">by.tn/kG6l</span></a></div>
+<h3>Pháp lý & tổng hợp</h3><div class="leads"><a class="lead" style="text-decoration:none" href="https://by.tn/SyZE"><b>Pháp lý</b><span class="ld">by.tn/SyZE</span></a><a class="lead" style="text-decoration:none" href="https://byvn.net/Qxzs"><b>Link tổng hợp</b><span class="ld">byvn.net/Qxzs</span></a></div>
+<h3>Tài khoản nhận cọc</h3>
+<div class="tip"><b>Công ty TNHH Đầu tư và Thương mại SRT Đông Bắc</b><br>Số tài khoản: <b>114600293666</b> – Vietinbank<br>Trước khi gửi khách, gọi xác nhận lại với SRT. Khách chuyển cọc đúng tên công ty, ghi rõ mã căn.</div>
+</section>
+<section id="thong-tin">
+<h2>Thông tin dự án cần thuộc</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Mục</th><th>Nội dung</th></tr></thead><tbody id="info"></tbody></table></div>
+<h3>Chính sách bán hàng (11/2026)</h3>
+<div class="scroll"><table><thead><tr><th>Phương thức</th><th class="n">Chiết khấu</th></tr></thead><tbody>
+<tr><td>Thanh toán sớm 95%</td><td class="n">16%</td></tr>
+<tr><td>Thanh toán sớm 50%</td><td class="n">12%</td></tr>
+<tr><td>Thanh toán sớm 30%</td><td class="n">8%</td></tr>
+<tr><td>Thanh toán theo tiến độ</td><td class="n">5%</td></tr>
+<tr><td>Vay ngân hàng (vay tối đa 70%, HTLS tối đa 65% trong 30 tháng)</td><td class="n">0%</td></tr>
+</tbody></table></div>
+<ul class="chk">
+<li>Early Bird 1% cộng cho mọi phương thức (nhân dồn).</li>
+<li>Có người giới thiệu: giảm thêm 2%, báo riêng, không gộp vào giá chuẩn.</li>
+<li>Giá niêm yết đã gồm VAT 10%. Kinh phí bảo trì 2%.</li>
+<li>Không còn quà vàng (từ 15/11).</li>
+</ul>
+<h3>Checklist trước khi gửi giá cho khách</h3>
+<ul class="chk">
+<li>Kiểm căn còn hàng trong bảng hàng mới nhất (dòng đỏ = đã bán).</li>
+<li>Đối chiếu từng căn: mã căn, diện tích, tầng, hướng, view, giá.</li>
+<li>Kiểm chính sách đang hiệu lực và hạn áp dụng.</li>
+<li>Tài liệu gửi khách phải là tài liệu chính thức của CĐT và đã được anh Hoàng duyệt.</li>
+<li>Không cam kết lợi nhuận, công suất cho thuê hay mức tăng giá.</li>
+</ul>
+</section>
+
+<section id="day-du">
+<h2>Toàn bộ kịch bản</h2>
+<p class="sub">Bản đọc liền mạch để học thuộc trước khi gọi.</p>
+<div class="full" id="full"></div>
+</section>
+
+<p class="note">Giá và căn còn hàng: quỹ chung từ file PRIMA BAY_GHC.xlsx của CĐT (01/12/2026), quỹ độc quyền từ bảng hàng độc quyền SRT (02/12/2026, chỉ căn chưa bán, bỏ căn ngoại giao và lock). View theo bảng lọc của team và theo trục căn. Chỗ đánh dấu <span class="todo">CẦN BỔ SUNG</span> là thông tin chưa có nguồn chính thức, anh Hoàng điền trước khi phát cho sale.</p>
+</div>
+
+<script>
+{
+const T=s=>`<span class="todo">${s}</span>`;
+const N={
+start:{t:"Mở đầu",st:"Bước 1 · 15 giây đầu",say:[
+"Em chào anh/chị ạ, em là [tên mình] bên tư vấn dự án Prima Bay Hạ Long.",
+"Anh/chị vừa để lại thông tin quan tâm căn hộ Prima Bay ở Bãi Cháy, em gọi lại để gửi anh/chị thông tin giá và chính sách mới nhất. Anh/chị cho em xin 2 phút được không ạ?"],
+tip:"<b>Khách từ người giới thiệu:</b> thay câu 2 bằng \"Em được anh/chị [tên người giới thiệu] giới thiệu, nói anh/chị đang tìm căn hộ ở Hạ Long…\". Giọng vui, nói chậm, cười khi nói.",
+o:[["Ok em, nói đi","hook"],["Đang bận","busy"],["Anh/chị có để lại số đâu?","forgot"],["Không quan tâm","o_noneed",1]]},
+busy:{t:"Khách đang bận",st:"Nhánh phụ",say:["Dạ em xin lỗi đã làm phiền ạ. Dạ vâng, không biết anh/chị có dùng Zalo theo số có đuôi [đọc lại đuôi số của khách] không ạ? Để em kết bạn gửi anh/chị thông tin tổng quan ạ.","Em gọi lại lúc nào tiện hơn ạ, chiều nay hay sáng mai ạ?"],
+tip:"Đọc 3 đến 4 số cuối để khách xác nhận, không đọc cả số. Luôn đưa 2 lựa chọn giờ, không hỏi \"khi nào anh/chị rảnh\".",o:[["Chốt được giờ gọi lại","e_callback"]]},
+forgot:{t:"Khách không nhớ để lại số",st:"Nhánh phụ",say:["Dạ có thể anh/chị bấm xem tin về căn hộ nghỉ dưỡng ở Hạ Long trên Facebook ạ. Bên em đang có dự án Prima Bay ngay khu Halong Marina, Bãi Cháy, giá và chính sách đang tốt. Em xin 2 phút giới thiệu nhanh nhé?"],
+o:[["Ừ, nói đi","hook"],["Không quan tâm","o_noneed",1]]},
+hook:{t:"Giới thiệu nhanh",st:"Bước 2 · 30 giây",say:[
+"Prima Bay nằm ngay cửa ngõ Bán đảo 1, khu đô thị Halong Marina, Bãi Cháy, mặt đường Hoàng Quốc Việt, nhìn ra biển và hồ nhạc nước. Chủ đầu tư BIM Land, thành viên BIM Group. 2 tòa tháp 30 tầng, 2.963 căn, hơn 80 tiện ích chuẩn resort: hồ bơi vô cực view vịnh, rooftop bar, gym, khu vui chơi nước, trung tâm thương mại ở khối đế.",
+"Điểm đặc biệt là hơn 80% là căn Studio, vốn vừa phải, rất hợp để nghỉ dưỡng kết hợp cho thuê du lịch.",
+"Em hỏi để tư vấn đúng nhu cầu: anh/chị đang tìm căn để đầu tư cho thuê hay để gia đình nghỉ dưỡng ạ?"],
+o:[["Đầu tư, cho thuê có dòng tiền","invest"],["Để gia đình nghỉ dưỡng","resort"],["Cứ báo giá trước đã","price"],["Pháp lý thế nào?","o_legal",1],["Đang so với dự án khác","o_compare",1]]},
+invest:{t:"Khách đầu tư cho thuê",st:"Bước 3 · Nhu cầu đầu tư",say:[
+"Dạ, nhóm Studio của Prima Bay đúng là sinh ra cho nhu cầu này ạ. Khách du lịch Bãi Cháy đi 2 đến 4 người, ở 1 đến 2 đêm, Studio là loại dễ cho thuê nhất.",
+"Vị trí đi bộ ra biển, hồ nhạc nước, bến du thuyền, nên khách lưu trú có sẵn quanh năm, cuối tuần và mùa hè là đông nhất.",
+"Em có sẵn bài toán dòng tiền giả định theo từng mức lấp đầy, em gửi anh/chị xem để tự đánh giá. Anh/chị dự định ngân sách khoảng bao nhiêu để em lọc căn ạ?"],
+tip:"Mở tab <b>Dòng tiền</b> nếu khách muốn nghe số ngay. Luôn nói là giả định, không hứa % lợi nhuận.",
+o:[["Báo ngân sách","budget"],["Lợi nhuận được bao nhiêu %?","o_roi",1],["Ai vận hành cho thuê?","o_rent",1]]},
+resort:{t:"Khách mua nghỉ dưỡng",st:"Bước 3 · Nhu cầu nghỉ dưỡng",say:[
+"Dạ, nếu gia đình mình lên Hạ Long nghỉ thì có thể cân nhắc 2PN (khoảng 57 đến 72 m²) hoặc 3PN (khoảng 96 đến 105 m²) ạ.",
+"Ở trong khu Halong Marina nên ra biển, quảng trường, bến du thuyền đều gần, hồ bơi vô cực tầng 5 cho cả nhà. Những ngày không dùng thì vẫn có thể cho thuê để có thêm thu nhập.",
+"Nhà mình thường đi mấy người ạ, và anh/chị thích view biển, view hồ nhạc nước hay nội khu yên tĩnh hơn?"],
+o:[["Báo số người, view thích","budget"],["Báo giá căn 2PN/3PN","price"]]},
+price:{t:"Báo giá & chính sách",st:"Bước 3 · Giá",say:[
+"Dạ giá niêm yết đã gồm VAT ạ. Studio hiện từ khoảng 1,66 tỷ, Studio+ từ khoảng 2,09 tỷ, 2PN từ khoảng 2,87 tỷ, 3PN từ khoảng 6,56 tỷ, tùy tầng và view.",
+"Chính sách đang tốt: thanh toán sớm 95% chiết khấu 16%, thanh toán sớm 50% chiết khấu 12%, 30% chiết khấu 8%. Nếu vay thì ngân hàng cho vay tới 70%, hỗ trợ lãi suất trong 30 tháng. Ngoài ra có thêm Early Bird 1%.",
+"Để em tính đúng số tiền cho anh/chị: anh/chị muốn thanh toán nhanh lấy chiết khấu cao, hay muốn vay để vốn ban đầu nhẹ ạ?"],
+tip:"Giá \"từ\" lấy theo giỏ hàng CĐT 01/12. Mở tab <b>Căn giá tốt</b> để chọn căn rẻ nhất theo view khách thích. Không cộng 16% + 1% thành 17%, chiết khấu nhân dồn.",
+o:[["Có sẵn tiền, muốn chiết khấu cao","cash"],["Muốn vay, vốn ban đầu ít","loan"],["Giá cao quá","o_price",1]]},
+budget:{t:"Chốt ngân sách & cách thanh toán",st:"Bước 4 · Khai thác",say:[
+"Dạ em ghi nhận ạ. Anh/chị dự kiến ngân sách khoảng bao nhiêu, và muốn thanh toán nhanh lấy chiết khấu cao hay vay để dàn trải ạ?"],
+tip:"Hỏi thêm nếu cần: đã từng mua căn hộ ở Hạ Long chưa, ai cùng quyết định (vợ/chồng?), dự định quyết trong bao lâu.",
+o:[["Có sẵn tiền, muốn chiết khấu cao","cash"],["Muốn vay, vốn ban đầu ít","loan"],["Ngân sách thấp hơn giá","o_price",1]]},
+cash:{t:"Phương án thanh toán sớm",st:"Bước 5 · Phương án",say:[
+"Dạ với nhu cầu này em gợi ý phương án thanh toán sớm ạ: 95% chiết khấu 16%, hoặc nhẹ hơn là 50% chiết khấu 12%, cộng thêm Early Bird 1%.",
+"Ví dụ một căn 2PN niêm yết khoảng 3,06 tỷ, thanh toán sớm 95% thì tổng hợp đồng còn khoảng 2,59 tỷ, đã gồm VAT và phí bảo trì.",
+"Em lọc 2 đến 3 căn đúng ngân sách và view anh/chị thích, gửi kèm bảng tính chi tiết qua Zalo nhé ạ?"],
+tip:"Ví dụ là căn mẫu P2-30-18 dùng để minh hoạ. Trước khi gửi khách phải kiểm lại căn còn hàng.",
+o:[["Ok, gửi đi","close"],["Để suy nghĩ thêm","o_think",1]]},
+loan:{t:"Phương án vay ngân hàng",st:"Bước 5 · Phương án",say:[
+"Dạ nếu muốn vốn ban đầu nhẹ thì mình vay ạ: ngân hàng cho vay tới 70%, chủ đầu tư hỗ trợ lãi suất (tối đa 65% khoản vay) trong 30 tháng. Nghĩa là gần 3 năm đầu anh/chị gần như chưa phải lo lãi.",
+"Hoặc thanh toán theo tiến độ, chiết khấu 5%, trả dần theo tiến độ xây dựng.",
+"Em tính sẵn số tiền cần đóng từng đợt cho 2 đến 3 căn phù hợp rồi gửi Zalo anh/chị xem nhé ạ?"],
+tip:"Điều kiện hồ sơ vay, ngân hàng nào: " + T("CẦN BỔ SUNG") + ". Không hứa duyệt vay.",
+o:[["Ok, gửi đi","close"],["Để suy nghĩ thêm","o_think",1]]},
+close:{t:"Chốt Zalo & lịch xem",st:"Bước 6 · Chốt",say:[
+"Dạ vâng, không biết anh/chị có dùng Zalo theo số có đuôi [đọc lại đuôi số của khách] không ạ? Để em kết bạn gửi anh/chị thông tin tổng quan ạ. Em gửi kèm mặt bằng, bảng tính và vị trí căn để anh/chị xem trước.",
+"Xem ảnh thì chưa bằng tận mắt ạ. Cuối tuần này anh/chị có lên Hạ Long được không, em đưa đi xem vị trí thực tế, view từng hướng. Thứ 7 hay Chủ nhật tiện cho anh/chị hơn ạ?"],
+o:[["Đồng ý kết bạn Zalo","e_zalo"],["Đồng ý đi xem thực tế","e_visit"],["Ở xa, không đi xem được","o_far",1],["Để suy nghĩ thêm","o_think",1]]},
+o_price:{t:"Giá cao quá",st:"Từ chối",say:[
+"Dạ em hiểu ạ. Mình đừng chỉ nhìn tổng giá, anh/chị có thể xem số vốn bỏ ra ban đầu: nếu vay 70% thì vốn tự có chỉ khoảng 30%, lại được hỗ trợ lãi suất 30 tháng.",
+"Ngoài ra Studio là dòng vốn nhẹ nhất dự án. Anh/chị cho em mức anh/chị thấy thoải mái, em lọc căn vừa túi tiền nhé ạ?"],
+o:[["Muốn vay, vốn ban đầu ít","loan"],["Báo ngân sách","budget"],["Vẫn không hợp","e_nurture"]]},
+o_noneed:{t:"Chưa có nhu cầu / không quan tâm",st:"Từ chối",say:[
+"Dạ vâng ạ, em không làm phiền lâu. Anh/chị cho em hỏi một câu thôi: nếu sau này có tiền nhàn rỗi, anh/chị thường nghĩ tới gửi tiết kiệm, đất hay căn hộ cho thuê ạ?",
+"Dạ vâng, không biết anh/chị có dùng Zalo theo số có đuôi [đọc lại đuôi số của khách] không ạ? Để em kết bạn gửi anh/chị thông tin tổng quan ạ. Thỉnh thoảng em gửi thêm tin thị trường Hạ Long, khi nào cần anh/chị có sẵn để tham khảo ạ."],
+tip:"Nếu khách vẫn từ chối dứt khoát: cảm ơn, chào lịch sự, ghi chú không gọi lại.",
+o:[["Khách mở lời, có quan tâm","hook"],["Cho Zalo, chưa cần","e_nurture"]]},
+o_think:{t:"Để suy nghĩ thêm",st:"Từ chối",say:[
+"Dạ hoàn toàn nên cân nhắc kỹ ạ. Anh/chị đang băn khoăn nhất ở điểm nào: giá, pháp lý, hay khả năng cho thuê ạ? Em gửi đúng tài liệu phần đó để anh/chị dễ quyết.",
+"Chính sách Early Bird và quỹ căn đẹp có hạn, em giữ thông tin căn anh/chị thích và báo ngay nếu căn đó có người đặt nhé ạ."],
+tip:"Không ép. Hỏi ra nỗi lo thật rồi rẽ sang đúng nhánh.",
+o:[["Lo về giá","o_price"],["Lo về pháp lý","o_legal"],["Lo về cho thuê","o_rent"],["Hẹn gọi lại","e_callback"]]},
+o_legal:{t:"Pháp lý thế nào?",st:"Từ chối",say:[
+"Dạ dự án nằm trên đất thương mại dịch vụ, theo hồ sơ chủ đầu tư là sở hữu lâu dài ạ. Chủ đầu tư là BIM Land, thành viên BIM Group, đã làm nhiều dự án ở Hạ Long.",
+"Em gửi anh/chị bản giấy tờ pháp lý chính thức qua Zalo để anh/chị đọc kỹ nhé ạ."],
+tip:"Nói đúng loại đất, không né, không nói thành \"sổ hồng như chung cư\". Hồ sơ pháp lý mới nhất: <a href=\"https://by.tn/SyZE\">link pháp lý SRT</a> (đọc trước khi gửi khách).",
+o:[["Ok, quay lại tư vấn","budget"],["Vẫn lo","o_think"]]},
+o_rent:{t:"Ai vận hành cho thuê?",st:"Từ chối",say:[
+"Dạ anh/chị có thể tự cho thuê hoặc gửi đơn vị vận hành. Đơn vị vận hành và hình thức chia doanh thu là "+T("CẦN BỔ SUNG")+", em gửi anh/chị tài liệu chính thức ạ.",
+"Hiệu quả cho thuê phụ thuộc giá mua, chi phí vận hành và công suất phòng, em có bài toán giả định để anh/chị tự thử các mức lấp đầy."],
+o:[["Xem bài toán dòng tiền","o_roi"],["Ok, quay lại tư vấn","budget"]]},
+o_roi:{t:"Lợi nhuận được bao nhiêu %?",st:"Từ chối",say:[
+"Dạ em không dám hứa con số cố định ạ, vì còn phụ thuộc vận hành và thị trường. Em làm bài toán giả định: giá thuê khoảng 1,25 triệu/đêm, lấp đầy 50 đến 72%, trừ 30% chi phí vận hành, để anh/chị thấy mức thấp và mức cao.",
+"Anh/chị muốn em tính theo căn và cách thanh toán cụ thể không ạ?"],
+tip:"Dùng tab <b>Dòng tiền</b>. Tuyệt đối không cam kết lợi nhuận.",
+o:[["Có, tính theo căn","budget"]]},
+o_compare:{t:"Đang so với dự án khác",st:"Từ chối",say:[
+"Dạ anh/chị đang xem thêm dự án nào ạ? So sánh là đúng ạ. Prima Bay có lợi thế ở cửa ngõ Bán đảo 1, mặt Hoàng Quốc Việt, cạnh hồ nhạc nước, và Studio vốn nhẹ.",
+"Em gửi anh/chị bảng so sánh theo giá/m², vị trí và chính sách để anh/chị tự đánh giá nhé ạ."],
+tip:"Không nói xấu dự án khác. Nếu khách cần căn lớn hơn hoặc view vịnh sát hơn, có thể giới thiệu thêm Aria Bay (cùng BIM).",
+o:[["Ok, quay lại tư vấn","budget"]]},
+o_far:{t:"Ở xa, không đi xem được",st:"Từ chối",say:[
+"Dạ không sao ạ. Em gọi video cho anh/chị xem vị trí thực tế, và gửi ảnh 360 từng hướng view của căn anh/chị thích nhé. Tối nay hay tối mai tiện cho anh/chị ạ?"],
+o:[["Đồng ý gọi video","e_zalo"]]},
+e_zalo:{t:"Kết thúc: đã có Zalo",end:1,st:"Kết thúc",say:["Dạ em cảm ơn anh/chị, em gửi ngay ạ."],
+tip:"<b>Sau cuộc gọi:</b><ul class='chk'><li>Kết bạn Zalo ngay khi còn đang nói chuyện (đã xác nhận đuôi số với khách).</li><li>Gửi 1 ảnh + đoạn text ngắn, câu kèm ảnh: \"Em xin phép gửi ạ\". Kết thúc bằng 1 câu hỏi để khách trả lời.</li><li>Chỉ gửi tài liệu chính thức đã được anh Hoàng duyệt.</li><li>Ghi chú vào app: nhu cầu, ngân sách, view, cách thanh toán, hẹn gì.</li></ul>",o:[]},
+e_visit:{t:"Kết thúc: hẹn đi xem",end:1,st:"Kết thúc",say:["Dạ em chốt lịch [ngày, giờ] nhé ạ. Em gửi định vị và số điện thoại qua Zalo, hôm đó em đón anh/chị ở [điểm hẹn] ạ."],
+tip:"Nhắn nhắc lịch trước 1 ngày và 2 tiếng. Chuẩn bị sẵn 2 đến 3 căn đúng ngân sách, đã kiểm còn hàng.",o:[]},
+e_callback:{t:"Kết thúc: hẹn gọi lại",end:1,st:"Kết thúc",say:["Dạ em ghi lịch rồi ạ, [giờ hẹn] em gọi lại anh/chị nhé. Em gửi trước thông tin qua Zalo để anh/chị xem qua ạ."],
+tip:"Đặt nhắc lịch ngay. Gọi lại đúng giờ đã hẹn.",o:[]},
+e_nurture:{t:"Kết thúc: chăm sóc dài hạn",end:1,st:"Kết thúc",say:["Dạ em cảm ơn anh/chị đã nghe máy. Có thông tin hay em gửi anh/chị qua Zalo nhé, chúc anh/chị một ngày vui ạ."],
+tip:"Ghi chú lý do từ chối. Hẹn chăm lại sau 2 đến 4 tuần bằng tin thị trường hoặc chính sách mới, không gọi dồn.",o:[]}
+};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let hist=["start"];
+const call=document.getElementById("call");
+const STG=["Mở đầu","Giới thiệu","Nhu cầu","Phương án","Chốt"];
+const SG={start:0,busy:0,forgot:0,hook:1,invest:2,resort:2,price:2,budget:2,cash:3,loan:3,close:4};
+function stage(){for(let i=hist.length-1;i>=0;i--){const h=hist[i];if(h.startsWith("e_"))return 4;if(h in SG)return SG[h]}return 0}
+const L8="ABCDEFGH";
+function draw(){
+ const id=hist[hist.length-1],n=N[id],sg=stage();
+ const crumb=hist.length>1?`<div class="crumb">${hist.map((h,i)=>i<hist.length-1?`<button data-i="${i}">${N[h].t}</button> ›`:"").join("")}</div>`:"";
+ const pos=n.o.filter(o=>!o[2]),neg=n.o.filter(o=>o[2]);let k=0;
+ const btn=(o,c)=>`<button class="opt${c}" data-go="${o[1]}"><span class="k">${L8[k++]}</span><span class="ot">"${o[0]}"<small>→ ${N[o[1]].t}</small></span></button>`;
+ call.innerHTML=`<div class="card">
+ <div class="steps">${STG.map((s,i)=>`<span class="${i<=sg?'on':''}"></span>`).join("")}</div>
+ <p class="step">${n.st.startsWith("Từ chối")?"Xử lý từ chối":`Bước ${sg+1}/5 · ${STG[sg]}`}</p>
+ ${crumb}<h2 class="${n.end?'end':''}">${n.t}</h2>
+ <div class="lbl">Sale nói</div><div class="say">${n.say.map(p=>`<p>"${p.replace("[tên mình]",myName?"<b>"+esc(myName)+"</b>":"[tên mình]")}"</p>`).join("")}</div>
+ ${n.tip?`<div class="tip">${n.tip}</div>`:""}
+ ${pos.length?`<div class="q">Khách trả lời thế nào?</div><div class="opts">${pos.map(o=>btn(o,"")).join("")}</div>`:""}
+ ${neg.length?`<div class="q neg">Nếu khách phản đối</div><div class="opts">${neg.map(o=>btn(o," obj")).join("")}</div>`:""}
+ ${n.end?`<div class="donebox"><b>Cuộc gọi đã kết thúc.</b> Ghi chú khách rồi bắt đầu cuộc gọi mới.<button class="btn p wide" data-act="note">Ghi chú & gọi khách mới</button></div>`:""}
+ </div>`;
+ document.getElementById("backb").disabled=hist.length<2;
+}
+call.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]"),c=e.target.closest("[data-i]");
+ if(g){hist.push(g.dataset.go);draw();scrollTo({top:0})}
+ else if(c){hist=hist.slice(0,+c.dataset.i+1);draw()}
+});
+document.getElementById("backb").onclick=()=>{if(hist.length>1){hist.pop();draw()}};
+document.getElementById("endb").onclick=()=>openSheet();
+document.getElementById("newb").onclick=()=>{newCall();toast("Bắt đầu cuộc gọi mới")};
+call.addEventListener("click",e=>{if(e.target.closest('[data-act="note"]'))openSheet()});
+function newCall(){hist=["start"];draw();scrollTo({top:0})}
+function open(id){hist=id==="start"?["start"]:["start",id];location.hash="goi";draw();show("goi");scrollTo({top:0})}
+// ===== ghi chú khách =====
+const MUC=["Nóng","Ấm","Lạnh","Không nhu cầu"],LOAI=["Studio","Studio+","2PN","3PN"],VIEW=["Biển","Hồ nhạc nước","Hoàng Quốc Việt","QL18","Nội khu"],NGUON=["Ads Facebook","Giới thiệu","Khác"];
+const KQ={e_zalo:"Đã kết bạn Zalo",e_visit:"Hẹn đi xem",e_callback:"Hẹn gọi lại",e_nurture:"Chăm sóc dài hạn"};
+const MG={e_visit:"Nóng",e_zalo:"Ấm",e_callback:"Ấm",e_nurture:"Lạnh"};
+let edit=null,form={};
+const ov=document.getElementById("ov"),shb=document.getElementById("shb");
+function chips(name,arr,multi){return `<div class="pill" data-f="${name}" data-m="${multi?1:0}">${arr.map(a=>`<button type="button" data-v="${esc(a)}" class="${(multi?(form[name]||[]).includes(a):form[name]===a)?'on':''}">${esc(a)}</button>`).join("")}</div>`}
+function openSheet(lead){
+ if(lead){edit=lead.id;form=JSON.parse(JSON.stringify(lead))}
+ else{edit=null;const last=hist[hist.length-1];
+  form={nguon:"Ads Facebook",muc:MG[last]||"",kq:KQ[last]||("Dừng ở: "+N[last].t),nhu:hist.includes("invest")?"Đầu tư cho thuê":hist.includes("resort")?"Nghỉ dưỡng":"",tt:hist.includes("cash")?"Thanh toán sớm":hist.includes("loan")?"Vay ngân hàng":"",loai:[],view:[],path:hist.map(h=>N[h].t)}}
+ shb.innerHTML=`<h2>${edit?"Sửa thông tin khách":"Ghi chú khách vừa gọi"}</h2>
+ <p class="sub">${esc(form.kq||"")}${form.path?" · "+esc(form.path.slice(-3).join(" › ")):""}</p>
+ <div class="grid2"><div><label for="f_ten">Tên khách</label><input id="f_ten" value="${esc(form.ten||"")}" autocomplete="off"></div>
+ <div><label for="f_sdt">Số điện thoại</label><input id="f_sdt" inputmode="tel" value="${esc(form.sdt||"")}" autocomplete="off"></div></div>
+ <label>Mức quan tâm</label>${chips("muc",MUC)}
+ <label>Nguồn khách</label>${chips("nguon",NGUON)}
+ <label>Loại căn quan tâm</label>${chips("loai",LOAI,1)}
+ <label>View thích</label>${chips("view",VIEW,1)}
+ <div class="grid2"><div><label for="f_nhu">Nhu cầu</label><input id="f_nhu" value="${esc(form.nhu||"")}" placeholder="Đầu tư / nghỉ dưỡng / ở"></div>
+ <div><label for="f_tt">Cách thanh toán</label><input id="f_tt" value="${esc(form.tt||"")}"></div>
+ <div><label for="f_ngan">Ngân sách</label><input id="f_ngan" value="${esc(form.ngan||"")}" placeholder="VD: 2 tỷ"></div>
+ <div><label for="f_hen">Hẹn gọi lại / đi xem</label><input id="f_hen" type="datetime-local" value="${esc(form.hen||"")}"></div></div>
+ <label for="f_kq">Kết quả cuộc gọi</label><input id="f_kq" value="${esc(form.kq||"")}">
+ <label for="f_note">Ghi chú</label><textarea id="f_note" rows="3">${esc(form.note||"")}</textarea>
+ <p class="err" id="ferr"></p>
+ <div class="bar"><a class="btn p wide" id="fsave" href="#" target="_blank" rel="noopener" style="display:flex;align-items:center;justify-content:center;text-decoration:none">${edit?"Lưu & gửi cập nhật về Sheet":"Lưu & gọi khách mới"}</a>
+ ${edit?`<button class="btn" id="fdel">Xoá khách</button>`:`<button class="btn" id="fskip">Gọi khách mới, không lưu</button>`}<button class="btn" id="fx">Đóng</button></div>`;
+ ov.classList.add("on");updHref();
+}
+shb.addEventListener("click",async e=>{
+ const c=e.target.closest("[data-v]");
+ if(c){const p=c.parentNode,f=p.dataset.f,v=c.dataset.v;
+  if(p.dataset.m==="1"){const a=form[f]||[];form[f]=a.includes(v)?a.filter(x=>x!==v):[...a,v]}else form[f]=form[f]===v?"":v;
+  p.querySelectorAll("button").forEach(b=>b.classList.toggle("on",p.dataset.m==="1"?form[f].includes(b.dataset.v):form[f]===b.dataset.v));updHref();return}
+ const id=e.target.id;
+ if(id==="fx"){ov.classList.remove("on")}
+ else if(id==="fskip"){ov.classList.remove("on");newCall();toast("Bắt đầu cuộc gọi mới")}
+ else if(id==="fdel"){if(e.target.dataset.sure){await delLead(edit);ov.classList.remove("on");toast("Đã xoá")}else{e.target.dataset.sure=1;e.target.textContent="Bấm lần nữa để xoá"}}
+ else if(e.target.closest("#fsave")){
+  const A=e.target.closest("#fsave");
+  ["ten","sdt","nhu","tt","ngan","hen","kq","note"].forEach(k=>form[k]=document.getElementById("f_"+k).value.trim());
+  const er=document.getElementById("ferr");
+  if(!form.ten&&!form.sdt){e.preventDefault();er.textContent="Nhập ít nhất tên hoặc số điện thoại khách.";return}
+  if(!SCRIPT_URL){e.preventDefault();er.textContent="Anh Hoàng chưa cài xong kết nối Google Sheet, khách mới lưu trên máy này.";saveLead(form,edit);return}
+  updHref();
+  const wasEdit=edit;saveLead(form,edit);
+  setTimeout(()=>{ov.classList.remove("on");if(!wasEdit){newCall();toast("Đã gửi khách về Sheet. Bắt đầu cuộc gọi mới")}else toast("Đã gửi cập nhật")},300);
+ }
+});
+function updHref(){
+  const A=document.getElementById("fsave");if(!A||!SCRIPT_URL)return;
+  ["ten","sdt","nhu","tt","ngan","hen","kq","note"].forEach(k=>{const el=document.getElementById("f_"+k);if(el)form[k]=el.value.trim()});
+  const ps=new URLSearchParams({k:SKEY,sale:myName,sdtsale:myPhone,ten:form.ten,sdt:form.sdt,muc:form.muc||"",nguon:form.nguon||"",loai:(form.loai||[]).join(", "),view:(form.view||[]).join(", "),nhu:form.nhu,tt:form.tt,ngan:form.ngan,hen:form.hen?hen(form.hen):"",kq:(edit?"Cập nhật: ":"")+form.kq,note:form.note,path:(form.path||[]).join(" › ")});
+  A.href=SCRIPT_URL+"?"+ps.toString();
+}
+shb.addEventListener("input",updHref);
+ov.addEventListener("click",e=>{if(e.target===ov)ov.classList.remove("on")});
+let tt0;function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("on");clearTimeout(tt0);tt0=setTimeout(()=>t.classList.remove("on"),2400)}
+// ===== lưu trữ (trên máy) + gửi Google Sheet =====
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzJznUrzqnwRTefeENaG2mg41vySS4QIRI0Pj-xDB5flahsqy6-Cux60kABJyQ-pw0tRQ/exec";const SKEY="pb2026srt";
+const STAFF=[["Việt Hoàng","0829980198"],["Phạm Đức","0838011995"],["Việt Long","0353473733"],["Đào Quang Trung","0976982240"],["Phạm Mai Chi","0375247858"],["Minh Thuý","0338652529"]];
+let mine=new Map(),myName="",myPhone="";
+const LS="pb_leads";
+function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return []}}
+function lsSet(a){try{localStorage.setItem(LS,JSON.stringify(a))}catch(e){}}
+function saveLead(f,id){
+ const now=Date.now(),body={ten:f.ten,sdt:f.sdt,muc:f.muc||"",nguon:f.nguon||"",loai:f.loai||[],view:f.view||[],nhu:f.nhu,tt:f.tt,ngan:f.ngan,hen:f.hen,kq:f.kq,note:f.note,path:f.path||[],t:f.t||now,u:now};
+ const a=lsGet().filter(x=>x.id!==id);body.id=id||("l"+now);a.push(body);lsSet(a);mine=new Map(a.map(x=>[x.id,x]));renderMine();
+}
+function delLead(id){const a=lsGet().filter(x=>x.id!==id);lsSet(a);mine=new Map(a.map(x=>[x.id,x]));renderMine()}
+// ===== khách của tôi =====
+const dt=t=>new Date(t).toLocaleString("vi-VN",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"});
+const hen=h=>h?new Date(h).toLocaleString("vi-VN",{weekday:"short",hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"";
+const mcls=m=>({"Nóng":"hot","Ấm":"warm","Lạnh":"cold"}[m]||"none");
+function card(l,who){return `<button class="lead" data-lead="${esc(l.id)}" data-own="${who?0:1}"><span class="tag ${mcls(l.muc)}">${esc(l.muc||"Chưa đánh giá")}</span><b>${esc(l.ten||"Khách")}</b> <span class="ref">${esc(l.sdt||"")}</span>${who?`<span class="ref"> · ${esc(who)}</span>`:""}
+<span class="ld">${esc([l.kq,(l.loai||[]).join(", "),(l.view||[]).join(", "),l.ngan].filter(Boolean).join(" · "))}</span>${l.hen?`<span class="ld hen">Hẹn: ${esc(hen(l.hen))}</span>`:""}${l.note?`<span class="ld">${esc(l.note)}</span>`:""}<span class="ref">${esc(dt(l.t))}</span></button>`}
+let fM="";
+function renderMine(){
+ const a=[...mine.values()].sort((x,y)=>y.t-x.t),today=new Date().setHours(0,0,0,0);
+ const td=a.filter(l=>l.t>=today);
+ document.getElementById("mk").innerHTML=[["Gọi hôm nay",td.length],["Nóng",a.filter(l=>l.muc==="Nóng").length],["Ấm",a.filter(l=>l.muc==="Ấm").length],["Tổng khách",a.length]].map(k=>`<div class="kp"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+ const up=a.filter(l=>l.hen&&new Date(l.hen)>=new Date(Date.now()-864e5)).sort((x,y)=>x.hen.localeCompare(y.hen));
+ document.getElementById("mup").innerHTML=up.length?up.map(l=>card(l)).join(""):`<p class="sub">Chưa có lịch hẹn nào.</p>`;
+ const s=(document.getElementById("ms").value||"").toLowerCase();
+ const L=a.filter(l=>(!fM||l.muc===fM)&&(!s||(l.ten+" "+l.sdt+" "+l.note).toLowerCase().includes(s)));
+ document.getElementById("mfl").innerHTML=["",...MUC].map(m=>`<button class="${m===fM?'on':''}" data-fm="${m}">${m||"Tất cả"}</button>`).join("");
+ document.getElementById("ml").innerHTML=L.length?L.map(l=>card(l)).join(""):`<p class="sub">Chưa có khách nào. Gọi xong bấm "Kết thúc & ghi chú" là khách hiện ở đây.</p>`;
+}
+document.getElementById("bao-cao").addEventListener("click",e=>{const f=e.target.closest("[data-fm]");if(f){fM=f.dataset.fm;renderMine()}const l=e.target.closest("[data-lead]");if(l&&l.dataset.own==="1")openSheet(mine.get(l.dataset.lead))});
+document.getElementById("ms").addEventListener("input",renderMine);
+// ===== đăng nhập bằng số điện thoại =====
+const norm=v=>{v=String(v).replace(/\D/g,"");if(v.startsWith("84"))v="0"+v.slice(2);if(v&&!v.startsWith("0"))v="0"+v;return v};
+function login(ph){const m=STAFF.find(x=>x[1]===norm(ph));if(!m)return false;myName=m[0];myPhone=m[1];try{localStorage.setItem("pb_phone",myPhone)}catch(e){}
+ document.getElementById("gate").classList.remove("on");document.getElementById("meName").textContent=myName+" · "+myPhone;document.getElementById("navth").hidden=myPhone!=="0829980198";draw();return true}
+document.getElementById("gform").addEventListener("submit",e=>{e.preventDefault();if(!login(document.getElementById("gph").value))document.getElementById("gerr").textContent="Số này chưa có trong danh sách tư vấn viên. Liên hệ anh Hoàng."});
+document.getElementById("relog").onclick=()=>{try{localStorage.removeItem("pb_phone")}catch(e){}myName="";myPhone="";document.getElementById("navth").hidden=true;if(location.hash==="#tong-hop")location.hash="goi";document.getElementById("gph").value="";document.getElementById("gate").classList.add("on");draw()};
+mine=new Map(lsGet().map(x=>[x.id,x]));renderMine();
+{let saved="";try{saved=localStorage.getItem("pb_phone")||""}catch(e){}if(!saved||!login(saved))document.getElementById("gate").classList.add("on")}
+// sơ đồ
+const main=["start","busy","forgot","hook","invest","resort","price","budget","cash","loan","close"];
+const seen=new Set();
+function branch(id){
+ if(seen.has(id)||id.startsWith("o_")||id.startsWith("e_")){
+  return `<button class="node${id.startsWith("e_")?" e":""}" data-open="${id}">${N[id].t}</button>${seen.has(id)&&!id.startsWith("o_")&&!id.startsWith("e_")?' <span class="ref">(xem ở trên)</span>':''}`;
+ }
+ seen.add(id);const n=N[id];
+ return `<button class="node" data-open="${id}">${n.t}</button>${n.o.length?`<ul>${n.o.map(o=>`<li><span class="edge">Khách: "${o[0]}"</span>${branch(o[1])}</li>`).join("")}</ul>`:""}`;
+}
+document.getElementById("tree").innerHTML=`<ul class="tree"><li>${branch("start")}</li></ul>`;
+const objs=Object.keys(N).filter(k=>k.startsWith("o_"));
+document.getElementById("objlist").innerHTML=objs.map(k=>`<button class="opt obj" data-open="${k}">"${N[k].t}"</button>`).join("");
+document.body.addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)open(b.dataset.open)});
+// toàn bộ
+const order=[...main,...objs,...Object.keys(N).filter(k=>k.startsWith("e_"))];
+document.getElementById("full").innerHTML=order.map(k=>{const n=N[k];return `<article><p class="step">${n.st}</p><h3 style="margin-top:0">${n.t}</h3>${n.say.map(p=>`<p>"${p}"</p>`).join("")}${n.tip?`<div class="tip">${n.tip}</div>`:""}${n.o.length?`<p class="sub">Rẽ nhánh: ${n.o.map(o=>`"${o[0]}" → ${N[o[1]].t}`).join(" · ")}</p>`:""}</article>`}).join("");
+// thông tin
+const info=[["Tên dự án","Prima Bay Hạ Long"],["Chủ đầu tư","BIM Land – thành viên BIM Group"],["Vị trí","Bán đảo 1, KĐT Halong Marina, Bãi Cháy; mặt đường Hoàng Quốc Việt"],["Quy mô","1,64 ha; 2 tòa P (phía Tây) và M (phía Đông), 30 tầng + 2 hầm; 2.963 căn; Studio, Studio+, 2PN, 3PN, Duplex"],["Loại đất","Đất thương mại dịch vụ, sở hữu lâu dài (theo hồ sơ CĐT)"],["Thiết kế","Mercurio Design Lab"],["Diện tích thông thủy (căn còn hàng 01/12)","Studio 28,6–37,1 m² · Studio+ 38,3–45,1 m² · 2PN 55,8–72,7 m² (riêng P1-05-16 là 100,3 m²) · 3PN 95,9–105,9 m²"],["Tiện ích","Hơn 80 tiện ích chuẩn resort: hồ bơi vô cực view vịnh, rooftop bar & lounge, gym, co-working, khu vui chơi nước, TTTM & shophouse khối đế; gần biển, hồ nhạc nước, bến du thuyền"],["View","Biển, hồ nhạc nước, nội khu, đường Hoàng Quốc Việt, QL18"],["Mặt bằng","Bắc lên trên: trên = Hoàng Quốc Việt, phải = hồ (Đông), dưới = biển (Nam)"],["Giá niêm yết từ (01/12)","Studio 1,66 tỷ (độc quyền SRT; quỹ chung 1,69 tỷ) · Studio+ 2,09 tỷ · 2PN 2,87 tỷ · 3PN 6,56 tỷ"]];
+document.getElementById("info").innerHTML=info.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join("");
+// căn giá tốt
+const U=[["P1-05-01","Studio",30.9,1818226602,"nk","q",""],["P1-05-02","Studio",31.61,1892357739,"nk","q",""],["P1-05-03","Studio",31.61,1899724020,"nk","q",""],["P1-05-03A","Studio",31.61,1869374944,"nk","q",""],["P1-05-05","Studio",31.61,1914456581,"nk","q",""],["P1-05-06","Studio",31.54,1918205880,"nk","q",""],["P1-05-07","Studio",31.54,1925558297,"nk","q",""],["P1-05-08","Studio",30.77,1913635407,"nk","q",""],["P1-05-09","Studio",30.77,1920922352,"nk","q",""],["P1-05-10","Studio",31.61,1980267508,"nk","q",""],["P1-05-11","Studio",31.61,1948421108,"nk","q",""],["P1-05-16","2PN",100.34,4767696040,"bien","q",""],["P1-05-17","Studio",31.97,1776192464,"ql","q",""],["P1-05-18","2PN",58.99,2998202132,"ql","q",""],["P1-05-19","Studio+",42.25,2192570483,"ql","q",""],["P1-05-20","Studio",31.87,1733974340,"ql","q",""],["P1-05-21","Studio",31.87,1727462534,"ql","q",""],["P1-05-22","Studio",31.87,1720950729,"ql","q",""],["P1-05-24","Studio",31.87,1707927118,"ql","q",""],["P1-05-26","Studio",33.17,1738681648,"ql","q",""],["P1-06-03","Studio",30.74,1867230459,"nk","q",""],["P1-06-03A","Studio",31.59,1887038184,"nk","q",""],["P1-06-05","Studio",31.59,1932550997,"nk","q",""],["P1-06-07","Studio",30.68,1892529478,"nk","q",""],["P1-06-08","Studio",31.59,1984516677,"nk","q",""],["P1-06-10","Studio",30.74,1946398543,"nk","q",""],["P1-06-17","Studio",31.95,1793538687,"ql","q",""],["P1-06-22","Studio",31.85,1737748719,"ql","q",""],["P1-08-03A","Studio",31.59,1978507351,"nk","q",""],["P1-08-05","Studio",31.59,2026251312,"nk","q",""],["P1-08-09","Studio",31.59,2088012799,"nk","q",""],["P1-08-15","3PN",104.25,6674553458,"bien","q",""],["P1-08-17","Studio",31.95,1862829451,"ql","q",""],["P1-08-19","Studio+",41.07,2237321931,"ql","q",""],["P1-09-01","Studio",30.88,1935382406,"nk","q",""],["P1-09-02","Studio",31.61,2016248582,"nk","q",""],["P1-09-03","Studio",31.59,2022205817,"nk","q",""],["P1-09-11","Studio",31.59,2074708895,"nk","q",""],["P1-09-15","3PN",105.39,6785349661,"bien","q",""],["P1-09-16","2PN",71.8,4682473504,"bien","q",""],["P1-09-19","Studio+",42.25,2314880132,"ql","q",""],["P1-10-19","Studio+",41.07,2262169099,"ql","q",""],["P1-10-21","Studio",31.85,1831809778,"ql","q",""],["P1-10-26","Studio",33.17,1844818617,"ql","q",""],["P1-11-02","Studio",31.61,2036501639,"nk","q",""],["P1-11-03","Studio",31.59,2042519477,"nk","q",""],["P1-11-03A","Studio",30.74,1956984742,"nk","q",""],["P1-11-07","Studio",31.52,2070973776,"nk","q",""],["P1-11-10","Studio",31.59,2088474682,"nk","q",""],["P1-11-15","3PN",105.39,6887057138,"bien","q",""],["P1-12-03","Studio",30.74,2018073382,"nk","q",""],["P1-12-03A","Studio",31.59,2039466056,"nk","q",""],["P1-12-07","Studio",30.68,2045439006,"nk","q",""],["P1-12-10","Studio",30.74,2103678344,"nk","q",""],["P1-12-19","Studio+",41.07,2307150956,"ql","q",""],["P1-12-25","Studio",31.85,1840049871,"ql","q",""],["P1-12A-16","2PN",71.8,4659046643,"bien","q",""],["P1-14-02","Studio",30.74,1990912785,"nk","q",""],["P1-14-03A","Studio",31.59,2020489983,"nk","q",""],["P1-14-15","3PN",104.25,6815699157,"bien","q",""],["P1-14-17","Studio",31.95,1902324080,"ql","q",""],["P1-14-18","2PN",57.96,3155563486,"ql","q",""],["P1-14-19","Studio+",41.07,2284757432,"ql","q",""],["P1-14-22","Studio",31.91,1843125091,"ql","q",""],["P1-14-26","Studio",33.17,1863230132,"ql","q",""],["P1-15-01","Studio",30.88,1974252370,"nk","q",""],["P1-15-03","Studio",31.59,2082860643,"nk","q",""],["P1-15-19","Studio+",42.25,2384494565,"ql","q",""],["P1-17-02","Studio",31.61,2077007753,"nk","q",""],["P1-17-16","2PN",71.8,4858244973,"bien","q",""],["P1-17-19","Studio+",42.25,2384576133,"ql","q",""],["P1-18-03","Studio",30.74,2058013249,"nk","q",""],["P1-18-03A","Studio",31.59,2079825033,"nk","q",""],["P1-18-17","Studio",31.95,1958772362,"ql","q",""],["P1-18-20","Studio",31.1,1861918625,"ql","q",""],["P1-19-01","Studio",30.88,2032667211,"nk","q",""],["P1-19-02","Studio",31.61,2097260810,"nk","q",""],["P1-19-03A","Studio",30.74,2034926440,"nk","q",""],["P1-19-05","Studio",30.93,2084052476,"nk","q",""],["P1-19-06","Studio",31.52,2145248436,"nk","q",""],["P1-19-11","Studio",31.59,2179034767,"nk","q",""],["P1-19-22","Studio",31.1,1856875091,"ql","q",""],["P1-19-24","Studio",31.85,1892736346,"ql","q",""],["P1-21-24","Studio",31.85,1892438276,"ql","q",""],["P1-22-21","Studio",31.85,1942102185,"ql","q",""],["P1-23-01","Studio",30.88,2051992298,"nk","q",""],["P1-23-02","Studio",31.61,2137766924,"nk","q",""],["P1-23-03","Studio",31.59,2144087775,"nk","q",""],["P1-23-05","Studio",30.93,2103879581,"nk","q",""],["P1-23-07","Studio",31.52,2173973354,"nk","q",""],["P1-23-09","Studio",30.74,2168027075,"nk","q",""],["P1-23-15","3PN",105.39,7228345999,"bien","q",""],["P1-23-24","Studio",31.85,1910516288,"ql","q",""],["P1-23-26","Studio",32.24,1891598786,"ql","q",""],["P1-24-01","Studio",30.4,2006581310,"nk","q",""],["P1-24-02","Studio",30.74,2089414557,"nk","q",""],["P1-24-03","Studio",30.74,2097558404,"nk","q",""],["P1-24-03A","Studio",31.59,2119783079,"nk","q",""],["P1-24-05","Studio",31.59,2170973501,"nk","q",""],["P1-24-06","Studio",30.68,2117889677,"nk","q",""],["P1-24-07","Studio",30.68,2126017768,"nk","q",""],["P1-24-09","Studio",31.59,2237872781,"nk","q",""],["P1-24-10","Studio",30.74,2186563830,"nk","q",""],["P1-24-11","Studio",30.74,2151355801,"nk","q",""],["P1-24-15","3PN",95.92,6558358663,"bien","q",""],["P1-24-16","2PN",66.04,4598294401,"bien","q",""],["P1-24-19","Studio+",41.07,2397693101,"ql","q",""],["P1-24-21","Studio",31.85,1941542064,"ql","q",""],["P1-24-23","Studio",31.1,1876051612,"ql","q",""],["P1-24-24","Studio",31.1,1868916515,"ql","q",""],["P1-24-25","Studio",31.85,1912226370,"ql","q",""],["P1-24-26","Studio",33.17,1955287706,"ql","q",""],["P1-25-10","Studio",31.59,2278870287,"nk","q",""],["P1-25-11","Studio",31.59,2242172068,"nk","q",""],["P1-26-01","Studio",30.4,2045160384,"nk","q",""],["P1-26-02","Studio",30.74,2129591755,"nk","q",""],["P1-26-03","Studio",30.74,2137892982,"nk","q",""],["P1-26-03A","Studio",31.59,2161221335,"nk","q",""],["P1-26-05","Studio",31.59,2213417396,"nk","q",""],["P1-26-06","Studio",30.68,2158617493,"nk","q",""],["P1-26-07","Studio",30.68,2166902659,"nk","q",""],["P1-26-08","Studio",31.59,2272256230,"nk","q",""],["P1-26-09","Studio",31.59,2280911663,"nk","q",""],["P1-26-15","3PN",104.25,7289059697,"bien","q",""],["P1-26-16","2PN",70.4,4991801459,"bien","q",""],["P1-26-19","Studio+",41.07,2444015743,"ql","q",""],["P1-26-23","Studio",31.02,1912285348,"ql","q",""],["P1-26-24","Studio",31.1,1905011680,"ql","q",""],["P1-26-25","Studio",31.85,1949158451,"ql","q",""],["P1-26-26","Studio",33.17,1993049213,"ql","q",""],["P1-27-01","Studio",30.88,2090862262,"nk","q",""],["P1-27-02","Studio",31.61,2178273038,"nk","q",""],["P1-27-03","Studio",31.59,2184715095,"nk","q",""],["P1-27-03A","Studio",30.74,2093193302,"nk","q",""],["P1-27-05","Studio",30.93,2143745652,"nk","q",""],["P1-27-06","Studio",31.52,2206702563,"nk","q",""],["P1-27-07","Studio",31.52,2215173185,"nk","q",""],["P1-27-08","Studio",30.74,2200732051,"nk","q",""],["P1-27-15","3PN",105.39,7328695112,"bien","q",""],["P1-27-17","Studio",31.11,1971320224,"ql","q",""],["P1-27-19","Studio+",42.25,2500736134,"ql","q",""],["P1-27-21","Studio",31.1,1917027455,"ql","q",""],["P1-27-23","Studio",31.85,1954105933,"ql","q",""],["P1-27-24","Studio",31.85,1946672311,"ql","q",""],["P1-27-25","Studio",31.1,1888079347,"ql","q",""],["P1-27-26","Studio",32.24,1927388264,"ql","q",""],["P1-29-11","Studio",31.59,2231034423,"nk","q",""],["P1-29-12A","Studio",31.85,2267596377,"nk","q",""],["P1-30-10","Studio",30.74,2165941198,"nk","q",""],["P1-30-11","Studio",30.74,2131068483,"nk","q",""],["P1-30-12","2PN",58.65,3810710865,"nk","q",""],["P1-30-12A","Studio",31.1,2166500233,"nk","q",""],["P1-30-14","Studio",31.1,2218538221,"nk","q",""],["P2-06-01","2PN",72.17,4373177170,"nk","q",""],["P2-06-11","Studio",32.16,1856291685,"nk","q",""],["P2-06-12A","Studio",31.53,1827960669,"nk","q",""],["P2-06-14","Studio",33.17,1749982529,"ql","q",""],["P2-06-17","Studio",36.1,1815082208,"ql","q",""],["P2-06-34","2PN",71.86,3729243941,"hqv","q",""],["P2-07-01","2PN",72.15,4417375524,"nk","q",""],["P2-07-03A","Studio",31.59,1789659294,"nk","q",""],["P2-07-11","Studio",31.28,1834582144,"nk","q",""],["P2-07-17","Studio",37.13,1886009316,"ql","q",""],["P2-07-21","2PN",71.82,3732165010,"ql","q",""],["P2-07-30","Studio",33.17,1753214787,"hqv","q",""],["P2-07-34","2PN",71.85,3766832501,"hqv","q",""],["P2-08-01","2PN",70.88,4535761999,"nk","q",""],["P2-08-03","Studio",31.52,1970236276,"nk","q",""],["P2-08-11","Studio",32.16,1890660759,"nk","q",""],["P2-08-17","Studio",36.1,1848641105,"ql","q",""],["P2-08-21","2PN",70.57,3696007719,"ql","q",""],["P2-09-01","2PN",72.15,4645588847,"nk","q",""],["P2-09-03A","Studio",31.59,1938262152,"nk","q",""],["P2-09-30","Studio",33.17,1778172957,"hqv","q",""],["P2-09-31","Studio",32.26,1738984261,"hqv","q",""],["P2-09-34","2PN",71.85,3820176325,"hqv","q",""],["P2-10-01","2PN",70.88,4585982388,"nk","q",""],["P2-10-11","Studio",32.16,1874599394,"nk","q",""],["P2-10-12","Studio",31.54,1877016895,"nk","q",""],["P2-10-17","Studio",36.1,1869149319,"ql","q",""],["P2-10-25","Studio",31.85,1741021643,"hqv","q",""],["P2-11-24","Studio",31.85,1749702285,"hqv","q",""],["P2-11-34","2PN",71.85,3877235166,"hqv","q",""],["P2-12-11","Studio",32.16,1912064665,"nk","q",""],["P2-12-12","Studio",31.54,1914534715,"nk","q",""],["P2-12-17","Studio",36.1,1925312596,"ql","q",""],["P2-12-21","2PN",66.22,3606161755,"ql","q",""],["P2-12-27","Studio",31.88,1776722941,"hqv","q",""],["P2-12-30","Studio",32.24,1771593635,"hqv","q",""],["P2-12-33","Studio",31.88,1776722941,"hqv","q",""],["P2-12A-01","2PN",72.15,4622348507,"nk","q",""],["P2-12A-17","Studio",37.13,1922061710,"ql","q",""],["P2-12A-21","2PN",71.82,3803125945,"ql","q",""],["P2-12A-30","Studio",33.17,1769259325,"hqv","q",""],["P2-12A-31","Studio",32.26,1730267585,"hqv","q",""],["P2-12A-34","2PN",71.85,3801124960,"hqv","q",""],["P2-14-01","2PN",70.88,4631637287,"nk","q",""],["P2-14-07","Studio",31.59,2012497516,"nk","q",""],["P2-14-17","Studio",36.1,1906436983,"ql","q",""],["P2-14-25","Studio",31.85,1758390819,"hqv","q",""],["P2-14-30","Studio",32.24,1754393697,"hqv","q",""],["P2-14-32","Studio",31.85,1758386873,"hqv","q",""],["P2-14-34","2PN",70.57,3808354989,"hqv","q",""],["P2-16-11","Studio",32.16,1930969546,"nk","q",""],["P2-16-26","Studio",31.87,1794275964,"hqv","q",""],["P2-16-27","Studio",31.88,1794273316,"hqv","q",""],["P2-17-01","2PN",72.15,4808619838,"nk","q",""],["P2-17-24","Studio",31.85,1784440636,"hqv","q",""],["P2-17-31","Studio",32.26,1791284312,"hqv","q",""],["P2-17-34","2PN",71.85,3953821656,"hqv","q",""],["P2-18-11","Studio",32.16,1949874427,"nk","q",""],["P2-18-19","Studio",31.85,1808486594,"ql","q",""],["P2-18-27","Studio",31.88,1811823692,"hqv","q",""],["P2-18-32","Studio",31.85,1810704883,"hqv","q",""],["P2-18-33","Studio",31.88,1811823692,"hqv","q",""],["P2-19-01","2PN",72.15,4690787936,"nk","q",""],["P2-19-14","Studio",32.24,1848708439,"ql","q",""],["P2-19-17","Studio",37.13,2029113560,"ql","q",""],["P2-19-21","2PN",71.82,4013266886,"ql","q",""],["P2-19-24","Studio",31.85,1819474614,"hqv","q",""],["P2-19-29","Studio",31.85,1819474614,"hqv","q",""],["P2-19-30","Studio",33.17,1867614192,"hqv","q",""],["P2-19-31","Studio",32.26,1826450189,"hqv","q",""],["P2-20-11","Studio",32.16,1968779308,"nk","q",""],["P2-20-12","Studio",31.54,1971335197,"nk","q",""],["P2-20-14","Studio",33.17,1911120634,"ql","q",""],["P2-20-15","Studio",31.85,1854098152,"ql","q",""],["P2-20-21","2PN",70.57,3961389235,"ql","q",""],["P2-20-23","Studio",31.1,1744846595,"hqv","q",""],["P2-20-24","Studio",31.1,1780022329,"hqv","q",""],["P2-20-25","Studio",31.85,1828248329,"hqv","q",""],["P2-20-26","Studio",31.87,1829376716,"hqv","q",""],["P2-20-27","Studio",31.88,1829374068,"hqv","q",""],["P2-20-30","Studio",32.24,1824083912,"hqv","q",""],["P2-20-31","Studio",31.33,1782712401,"hqv","q",""],["P2-20-32","Studio",31.85,1828244344,"hqv","q",""],["P2-20-33","Studio",31.88,1829941581,"hqv","q",""],["P2-22-01","2PN",70.88,4860997241,"nk","q",""],["P2-23-06","Studio",30.74,2055079607,"nk","q",""],["P2-23-09","Studio",31.52,2061549272,"nk","q",""],["P2-23-11","Studio",31.28,1934524768,"nk","q",""],["P2-23-16","Studio",31.85,1837115915,"ql","q",""],["P2-23-17","Studio",37.13,2047957437,"ql","q",""],["P2-23-23","Studio",31.87,1801358965,"hqv","q",""],["P2-23-24","Studio",31.85,1836548162,"hqv","q",""],["P2-23-27","Studio",31.1,1788105283,"hqv","q",""],["P2-23-29","Studio",31.85,1836548162,"hqv","q",""],["P2-23-30","Studio",33.17,1885136544,"hqv","q",""],["P2-23-31","Studio",32.26,1843584364,"hqv","q",""],["P2-23-32","Studio",31.1,1788105283,"hqv","q",""],["P2-23-33","Studio",31.1,1788675385,"hqv","q",""],["P2-23-34","2PN",71.85,4068701392,"hqv","q",""],["P2-24-11","Studio",32.16,1986916628,"nk","q",""],["P2-24-14","Studio",33.17,1931759746,"ql","q",""],["P2-24-15","Studio",31.85,1874822883,"ql","q",""],["P2-24-17","Studio",36.1,2000588332,"ql","q",""],["P2-24-19","Studio",31.85,1842797389,"ql","q",""],["P2-24-24","Studio",31.1,1796560191,"hqv","q",""],["P2-24-25","Studio",31.85,1845236696,"hqv","q",""],["P2-24-26","Studio",31.87,1846375744,"hqv","q",""],["P2-24-27","Studio",31.88,1846373123,"hqv","q",""],["P2-24-29","Studio",31.52,1796560191,"hqv","q",""],["P2-24-30","Studio",32.24,1841028134,"hqv","q",""],["P2-24-31","Studio",31.33,1799270460,"hqv","q",""],["P2-24-32","Studio",31.85,1845232750,"hqv","q",""],["P2-24-33","Studio",31.88,1846373123,"hqv","q",""],["P2-24-34","2PN",66.2,3742482265,"hqv","q",""],["P2-25-01","2PN",72.15,5019215304,"nk","q",""],["P2-25-03A","Studio",31.59,2094632550,"nk","q",""],["P2-25-09","Studio",31.52,2101475062,"nk","q",""],["P2-25-21","2PN",71.82,4128745144,"ql","q",""],["P2-26-01","2PN",70.88,4953193542,"nk","q",""],["P2-26-05","Studio",30.74,2071185666,"nk","q",""],["P2-26-06","Studio",31.59,2161381133,"nk","q",""],["P2-26-11","Studio",32.16,2025493951,"nk","q",""],["P2-26-12","Studio",31.54,2028135679,"nk","q",""],["P2-26-12A","Studio",31.53,1994586026,"nk","q",""],["P2-26-14","Studio",33.17,1966134970,"ql","q",""],["P2-26-15","Studio",31.85,1907472851,"ql","q",""],["P2-26-16","Studio",31.1,1832564161,"ql","q",""],["P2-26-17","Studio",36.1,2039412846,"ql","q",""],["P2-26-22","Studio",29.93,1772277500,"hqv","q",""],["P2-26-23","Studio",31.1,1795048856,"hqv","q",""],["P2-26-24","Studio",31.1,1831249125,"hqv","q",""],["P2-26-25","Studio",31.85,1880866713,"hqv","q",""],["P2-26-27","Studio",31.88,1882025196,"hqv","q",""],["P2-26-28","Studio",31.85,1880277520,"hqv","q",""],["P2-26-29","Studio",31.52,1831249125,"hqv","q",""],["P2-26-30","Studio",32.24,1876574188,"hqv","q",""],["P2-26-31","Studio",31.33,1834009350,"hqv","q",""],["P2-26-32","Studio",31.85,1880862729,"hqv","q",""],["P2-26-33","Studio",31.88,1882609080,"hqv","q",""],["P2-26-34","2PN",70.57,4072052881,"hqv","q",""],["P2-27-02","Studio",30.68,2096032332,"nk","q",""],["P2-27-11","Studio",31.28,1971147203,"nk","q",""],["P2-27-12","Studio",30.68,1962596283,"nk","q",""],["P2-27-12A","Studio",30.68,1931337670,"nk","q",""],["P2-27-14","Studio",32.24,1901361229,"ql","q",""],["P2-27-16","Studio",31.85,1871871281,"ql","q",""],["P2-27-17","Studio",37.13,2086694584,"ql","q",""],["P2-27-19","Studio",31.1,1819527580,"ql","q",""],["P2-27-21","2PN",71.82,4127168302,"ql","q",""],["P2-27-22","Studio",30.77,1812026315,"hqv","q",""],["P2-27-23","Studio",31.87,1835423733,"hqv","q",""],["P2-27-24","Studio",31.85,1871286513,"hqv","q",""],["P2-27-25","Studio",31.1,1821928999,"hqv","q",""],["P2-27-26","Studio",31.1,1821928999,"hqv","q",""],["P2-27-27","Studio",31.1,1821924916,"hqv","q",""],["P2-27-28","Studio",31.1,1821924916,"hqv","q",""],["P2-27-29","Studio",31.85,1871286513,"hqv","q",""],["P2-27-30","Studio",33.17,1920791073,"hqv","q",""],["P2-27-31","Studio",32.26,1878451066,"hqv","q",""],["P2-27-34","2PN",71.85,4124998177,"hqv","q",""],["P2-28-01","2PN",70.88,4951221580,"nk","q",""],["P2-28-02","Studio",31.54,2164731868,"nk","q",""],["P2-28-05","Studio",30.74,2070422093,"nk","q",""],["P2-28-06","Studio",31.59,2160588922,"nk","q",""],["P2-29-03A","Studio",31.59,2084222545,"nk","q",""],["P2-29-05","Studio",31.59,2106700458,"nk","q",""],["P2-29-06","Studio",30.74,2084274232,"nk","q",""],["P2-29-07","Studio",30.75,2075853469,"nk","q",""],["P2-29-08","Studio",31.52,2099385401,"nk","q",""],["P2-29-09","Studio",31.52,2090833952,"nk","q",""],["P2-30-18","2PN",56.86,3057961223,"ql","q",""],["P2-30-19","Studio",31.85,1825450370,"ql","q",""],["M1-06-01","2PN",66.4,4179680380,"bien","q",""],["M1-06-02","Studio",32.05,1861728247,"nk","q",""],["M1-06-07","Studio",30.79,1755456069,"nk","q",""],["M1-06-08","Studio",31.7,1800371424,"nk","q",""],["M1-06-09","Studio",31.7,1793526250,"nk","q",""],["M1-06-10","Studio",30.79,1735510054,"nk","q",""],["M1-06-11","Studio",30.79,1728861382,"nk","q",""],["M1-06-12","Studio",31.13,1706767618,"nk","q",""],["M1-06-12A","Studio",33.14,2149962855,"nk","q",""],["M1-06-14","Studio",31.99,2157637362,"hn","q",""],["M1-06-15","Studio",31.99,2165918976,"hn","q",""],["M1-06-16","Studio",31.97,2172843897,"hn","q",""],["M1-06-17","Studio",31.13,2123921778,"hn","q",""],["M1-06-19","Studio",28.63,1968511527,"hn","q",""],["M1-06-21","Studio+",39.71,2617039870,"hn","q",""],["M1-06-22","2PN",58.18,3748293364,"hn","q",""],["M1-07-01","2PN",72.07,4604313321,"bien","q",""],["M1-07-03","2PN",60.05,3265002775,"nk","q",""],["M1-07-06","Studio",31.63,1828686045,"nk","q",""],["M1-07-07","Studio",31.63,1821784915,"nk","q",""],["M1-07-08","Studio",30.85,1770230357,"nk","q",""],["M1-07-09","Studio",30.85,1763499410,"nk","q",""],["M1-07-10","Studio",31.63,1801081524,"nk","q",""],["M1-07-11","Studio",31.63,1794180394,"nk","q",""],["M1-07-12A","Studio",32.2,2110617824,"nk","q",""],["M1-07-14","Studio",31.13,2121380810,"hn","q",""],["M1-07-15","Studio",31.13,2129523647,"hn","q",""],["M1-07-16","Studio",31.13,2137666483,"hn","q",""],["M1-07-17","Studio",31.97,2203598480,"hn","q",""],["M1-07-18","Studio",31.99,2213342203,"hn","q",""],["M1-07-22","2PN",59.74,3887539314,"hn","q",""],["M1-07-23","3PN",105.88,7039803652,"hn","q",""],["M1-09-21","Studio+",38.33,2588720600,"hn","q",""],["M1-09-23","3PN",105.88,7138523651,"hn","q",""],["M1-11-23","3PN",105.88,7244118792,"hn","q",""],["M1-12-01","2PN",66.51,4470043904,"bien","q",""],["M1-12-02","Studio",32.05,1992232818,"nk","q",""],["M1-12-03","2PN",58.32,3354482215,"nk","q",""],["M1-12-03A","Studio",30.59,1822718391,"nk","q",""],["M1-12-06","Studio",30.79,1885593387,"nk","q",""],["M1-12-07","Studio",30.79,1878473385,"nk","q",""],["M1-12-08","Studio",31.7,1926539262,"nk","q",""],["M1-12-09","Studio",31.7,1919208828,"nk","q",""],["M1-12-10","Studio",30.79,1857113378,"nk","q",""],["M1-12-11","Studio",30.79,1849993376,"nk","q",""],["M1-12-12","Studio",31.13,1826320821,"nk","q",""],["M1-12-12A","Studio",33.14,2236338220,"nk","q",""],["M1-12-14","Studio",31.99,2244348703,"hn","q",""],["M1-12A-18","Studio",31.99,2233662750,"hn","q",""],["M1-12A-21","Studio+",38.33,2575703300,"hn","q",""],["M1-12A-23","3PN",105.88,7103266508,"hn","q",""],["M1-14-12","Studio",31.13,1826320821,"nk","q",""],["M1-14-12A","Studio",33.14,2236338220,"nk","q",""],["M1-14-15","Studio",31.99,2252966408,"hn","q",""],["M1-14-21","Studio+",39.71,2722230383,"hn","q",""],["M1-14-23","3PN",104.8,7170458347,"hn","q",""],["M1-15-02","Studio",31.21,1949725313,"nk","q",""],["M1-15-03A","Studio",29.78,1783338233,"nk","q",""],["M1-15-06","Studio",31.63,1946504353,"nk","q",""],["M1-15-07","Studio",31.63,1939153534,"nk","q",""],["M1-15-08","Studio",30.85,1884266052,"nk","q",""],["M1-15-10","Studio",31.63,1917101079,"nk","q",""],["M1-19-23","3PN",105.88,7420580790,"hn","q",""],["M1-24-02","Studio",32.05,2090804035,"nk","q",""],["M1-24-03","2PN",58.32,3516822553,"nk","q",""],["M1-24-03A","Studio",30.59,1912851875,"nk","q",""],["M1-24-05","Studio",29.7,1916168948,"nk","q",""],["M1-24-06","Studio",30.79,1978865417,"nk","q",""],["M1-24-07","Studio",30.79,1971389414,"nk","q",""],["M1-24-08","Studio",31.7,2021834908,"nk","q",""],["M1-24-09","Studio",31.7,2014137952,"nk","q",""],["M1-24-10","Studio",30.79,1948961407,"nk","q",""],["M1-24-11","Studio",30.79,1941485405,"nk","q",""],["M1-24-12","Studio",31.13,1916620375,"nk","q",""],["M1-24-15","Studio",31.99,2364565680,"hn","q",""],["M1-24-16","Studio",31.97,2372132904,"hn","q",""],["M1-24-17","Studio",31.13,2318720897,"hn","q",""],["M1-24-20","Studio",29.73,2239857329,"hn","q",""],["M1-24-21","Studio+",39.71,2857090015,"hn","q",""],["M1-24-23","3PN",96.55,6894173229,"hn","q",""],["M1-29-17","Studio",31.97,2381175837,"hn","q",""],["M1-29-18","Studio",31.99,2391711449,"hn","q",""],["M1-29-21","Studio+",38.33,2757945496,"hn","q",""],["M1-30-17","Studio",31.13,2296833355,"hn","q",""],["M1-30-18","Studio",31.13,2305554828,"hn","q",""],["M1-30-20","Studio",29.73,2218713863,"hn","q",""],["M1-30-21","Studio+",39.71,2830118088,"hn","q",""],["M1-30-23","3PN",96.55,6830194069,"hn","q",""],["M2-06-01","2PN",72.66,4524572408,"nk","q",""],["M2-06-02","Studio",31.56,1838682748,"nk","q",""],["M2-06-03","Studio",31.65,1836591816,"nk","q",""],["M2-06-03A","Studio",31.72,1797052529,"nk","q",""],["M2-06-05","Studio",31.72,1789860562,"nk","q",""],["M2-06-06","Studio",31.72,1818628429,"nk","q",""],["M2-06-07","Studio",31.73,1776035061,"nk","q",""],["M2-06-14","Studio",33.14,2184948495,"hn","q",""],["M2-06-15","Studio",31.97,2131461715,"hn","q",""],["M2-06-16","Studio",31.13,2067508946,"hn","q",""],["M2-06-17","Studio",31.13,2059449970,"hn","q",""],["M2-06-18","Studio",30.4,1973635004,"hn","q",""],["M2-06-21","Studio",29.71,1934932608,"hn","q",""],["M2-06-22","Studio",30.59,1944922804,"hn","q",""],["M2-06-25","Studio",32.0,1706341678,"hqv","q",""],["M2-06-27","Studio+",45.11,2121530160,"hqv","q",""],["M2-06-23","2PN",66.16,4272232763,"hn","q",""],["M2-06-29","Studio",31.99,1705809737,"hqv","q",""],["M2-06-30","Studio",32.29,1721767971,"hqv","q",""],["M2-06-31","2PN",71.97,3823878665,"hqv","q",""],["M2-07-01","2PN",72.71,4573413644,"nk","q",""],["M2-07-03","Studio",30.79,1805183229,"nk","q",""],["M2-07-03A","Studio",31.7,1814395481,"nk","q",""],["M2-07-05","Studio",31.7,1807133258,"nk","q",""],["M2-07-06","Studio",30.85,1787057726,"nk","q",""],["M2-07-07","Studio",30.88,1746345324,"nk","q",""],["M2-07-10","Studio",31.63,1759674743,"nk","q",""],["M2-07-11","Studio",31.63,1766575873,"nk","q",""],["M2-07-14","Studio",32.2,2144964842,"hn","q",""],["M2-07-15","Studio",31.13,2096952301,"hn","q",""],["M2-07-16","Studio",31.97,2145060563,"hn","q",""],["M2-07-17","Studio",31.99,2138032084,"hn","q",""],["M2-07-18","Studio",31.26,2050252851,"hn","q",""],["M2-07-22","Studio",29.78,1913030695,"hn","q",""],["M2-07-23","2PN",71.83,4707648291,"hn","q",""],["M2-07-24","2PN",57.53,2873849325,"hqv","q",""],["M2-07-27","Studio+",45.1,2142844970,"hqv","q",""],["M2-07-28","Studio",31.89,1692511004,"hqv","q",""],["M2-07-30","Studio",31.43,1693248247,"hqv","q",""],["M2-07-31","2PN",72.02,3864979444,"hqv","q",""],["M2-08-23","2PN",70.56,4661539201,"hn","q",""],["M2-09-01","2PN",72.71,4760995568,"nk","q",""],["M2-09-03A","Studio",31.7,1946256246,"nk","q",""],["M2-09-06","Studio",30.85,1916941396,"nk","q",""],["M2-09-07","Studio",30.88,1873235059,"nk","q",""],["M2-09-10","Studio",31.63,1750493568,"nk","q",""],["M2-09-11","Studio",31.63,1757358265,"nk","q",""],["M2-09-14","Studio",32.2,2175587117,"hn","q",""],["M2-09-16","Studio",31.97,2175685961,"hn","q",""],["M2-09-17","Studio",31.99,2168555993,"hn","q",""],["M2-09-24","2PN",57.53,2913752321,"hqv","q",""],["M2-09-25","Studio",31.13,1701013469,"hqv","q",""],["M2-09-27","Studio+",45.1,2173342845,"hqv","q",""],["M2-09-28","Studio",31.89,1716615022,"hqv","q",""],["M2-09-30","Studio",31.43,1717366345,"hqv","q",""],["M2-09-31","2PN",72.02,3918806683,"hqv","q",""],["M2-10-22","Studio",30.59,2003003603,"hn","q",""],["M2-11-01","2PN",72.71,4831356948,"nk","q",""],["M2-11-03A","Studio",31.7,1965805788,"nk","q",""],["M2-11-05","Studio",31.7,1957930567,"nk","q",""],["M2-11-16","Studio",31.97,2197561246,"hn","q",""],["M2-11-24","2PN",57.53,2942254462,"hqv","q",""],["M2-11-28","Studio",31.89,1733832177,"hqv","q",""],["M2-11-31","2PN",72.02,3976382604,"hqv","q",""],["M2-12A-14","Studio",32.2,2164650590,"hn","q",""],["M2-12A-15","Studio",31.13,2116198243,"hn","q",""],["M2-12A-16","Studio",31.97,2164748319,"hn","q",""],["M2-12A-17","Studio",31.99,2157654597,"hn","q",""],["M2-12A-25","Studio",31.13,1692482080,"hqv","q",""],["M2-12A-26","Studio",31.13,1692482080,"hqv","q",""],["M2-12A-27","Studio+",45.1,2162450747,"hqv","q",""],["M2-12A-28","Studio",31.89,1708006444,"hqv","q",""],["M2-12A-29","Studio",31.13,1692482080,"hqv","q",""],["M2-12A-30","Studio",31.43,1708752738,"hqv","q",""],["M2-12A-31","2PN",72.02,3899582669,"hqv","q",""],["M2-14-08","Studio",31.26,1707886606,"nk","q",""],["M2-14-09","Studio",30.84,1725766462,"nk","q",""],["M2-14-14","Studio",33.14,2272743672,"hn","q",""],["M2-14-15","Studio",31.97,2217111204,"hn","q",""],["M2-14-22","Studio",30.59,2023031465,"hn","q",""],["M2-14-23","2PN",70.56,4758734560,"hn","q",""],["M2-16-01","2PN",71.44,4793346143,"nk","q",""],["M2-16-03","Studio",31.63,2039079656,"nk","q",""],["M2-16-03A","Studio",30.85,1941743665,"nk","q",""],["M2-16-05","Studio",30.85,1933964071,"nk","q",""],["M2-16-07","Studio",31.73,1973009805,"nk","q",""],["M2-16-24","2PN",55.84,2869679422,"hqv","q",""],["M2-16-25","Studio",31.98,1773552423,"hqv","q",""],["M2-16-26","Studio",31.97,1772999133,"hqv","q",""],["M2-17-23","2PN",72.0,4950548449,"hn","q",""],["M2-19-17","Studio",31.99,2255767162,"hn","q",""],["M2-24-01","2PN",67.17,4658010378,"nk","q",""],["M2-24-03","Studio",31.63,2119019843,"nk","q",""],["M2-24-03A","Studio",30.85,2017845037,"nk","q",""],["M2-24-05","Studio",30.85,2009757340,"nk","q",""],["M2-24-06","Studio",31.7,2098259871,"nk","q",""],["M2-24-07","Studio",31.73,2050331304,"nk","q",""],["M2-24-08","Studio",31.26,1792261067,"nk","q",""],["M2-24-09","Studio",30.84,1811045844,"nk","q",""],["M2-24-10","Studio",30.79,1815239705,"nk","q",""],["M2-24-11","Studio",30.79,1822363066,"nk","q",""],["M2-24-12","Studio",31.7,1883434925,"nk","q",""],["M2-24-12A","Studio",31.7,1944095652,"hn","q",""],["M2-24-14","Studio",33.14,2385301592,"hn","q",""],["M2-24-15","Studio",31.97,2326918242,"hn","q",""],["M2-24-16","Studio",31.13,2257083567,"hn","q",""],["M2-24-17","Studio",31.13,2248278235,"hn","q",""],["M2-24-21","Studio",29.71,2112298194,"hn","q",""],["M2-24-22","Studio",30.59,2123170774,"hn","q",""],["M2-24-25","Studio",31.98,1842969468,"hqv","q",""],["M2-24-26","Studio",31.97,1842394471,"hqv","q",""],["M2-24-27","Studio+",43.55,2213544630,"hqv","q",""],["M2-24-28","Studio",31.02,1761257326,"hqv","q",""],["M2-24-29","Studio",31.97,1842394471,"hqv","q",""],["M2-24-30","Studio",32.29,1860794365,"hqv","q",""],["M2-24-31","2PN",66.49,3793514765,"hqv","q",""],["M2-27-08","Studio",30.37,1752827501,"nk","q",""],["M2-27-09","Studio",30.02,1774623706,"nk","q",""],["M2-27-14","Studio",32.2,2333073104,"hn","q",""],["M2-27-15","Studio",31.13,2280857966,"hn","q",""],["M2-27-16","Studio",31.97,2333188009,"hn","q",""],["M2-27-17","Studio",31.99,2325536097,"hn","q",""],["M2-27-18","Studio",31.26,2230016365,"hn","q",""],["M2-27-20","Studio",29.71,2134707997,"hn","q",""],["M2-27-21","Studio",28.94,2071249984,"hn","q",""],["M2-27-22","Studio",29.78,2080709533,"hn","q",""],["M2-27-23","2PN",71.83,5112850663,"hn","q",""],["P1-08-16","2PN",70.4,4571086923,"bien","d",""],["P1-09-08","Studio",30.74,2037010388,"nk","d",""],["P1-12-15","3PN",95.92,6310904284,"bien","d",""],["P2-09-24","Studio",31.85,1732333110,"hqv","d",""],["P2-20-29","Studio",31.52,1780022329,"hqv","d",""],["P2-28-03A","Studio",0,2048331527,"nk","d","Check admin trước khi báo khách; Diện tích lỗi trong bảng SRT"],["M1-12-23","3PN",96.55,6574277431,"hn","d",""],["M1-12A-19","Studio",29.4,2060918408,"hn","d",""],["M1-19-21","Studio+",38.33,2692858997,"hn","d",""],["M1-29-19","Studio",0,2206725441,"hn","d","Diện tích lỗi trong bảng SRT"],["M1-29-20","Studio",28.97,2225088197,"hn","d","Bảng SRT có 2 giá: 2,183 / 2,225 tỷ, kiểm PTG"],["M2-08-28","Studio",31.02,1659847771,"hqv","d",""],["M2-09-26","Studio",31.13,1701013469,"hqv","d",""],["M2-09-29","Studio",31.13,1701013469,"hqv","d",""],["M2-10-02","Studio",31.56,2002654741,"nk","d",""],["M2-11-15","Studio",31.13,2189988886,"hn","d","Bảng SRT có 2 giá: 2,148 / 2,190 tỷ, kiểm PTG"],["M2-11-21","Studio",28.94,1950894214,"hn","d",""],["M2-12-11","Studio",30.79,1736543529,"nk","d",""],["M2-12-17","Studio",31.13,2183790958,"hn","d","Bảng SRT có 2 giá: 2,142 / 2,184 tỷ, kiểm PTG"],["M2-12-22","Studio",30.59,2023031465,"hn","d",""],["M2-12A-22","Studio",29.78,1930578481,"hn","d",""],["M2-12A-18","Studio",31.26,2069065311,"hn","d",""],["M2-12A-20","Studio",29.71,1980640602,"hn","d",""],["M2-12A-24","2PN",57.53,2899501251,"hqv","d",""],["M2-24-20","Studio",28.94,2065847306,"hn","d",""],["M2-17-09","Studio",30.02,1704893708,"nk","d",""],["M2-17-20","Studio",29.71,2050671236,"hn","d",""],["M2-19-19","Studio",29.04,2001906061,"na","d",""],["M2-27-19","Studio",0,2063797973,"na","d","Diện tích lỗi trong bảng SRT"],["M1-11-03","2PN",60.05,3437110367,"nk","d",""],["P2-22-29","Studio",31.29,1797097928,"hqv","d",""],["P2-27-05","Studio",31.94,2050245330,"nk","d","Check admin trước khi báo khách"],["P1-10-17","Studio",31.95,1883517114,"ql","d",""],["M1-11-22","2PN",59.74,4058175808,"hn","d",""]];
+const VN={hn:"Hồ nhạc nước",hqv:"Đường Hoàng Quốc Việt",ql:"QL18 – Vinschool, chéo biển",bien:"Biển & bến du thuyền",nk:"Nội khu",na:"Chưa rõ view"};
+const DQ=u=>u[5]==="d"?` <span class="dq">Độc quyền SRT</span>`:"";const DT=u=>u[2]?u[2].toFixed(2):"—";const NT=u=>u[6]?`<div class="ref" style="color:var(--acc)">${u[6]}</div>`:"";let src="";
+const LO=["Studio","Studio+","2PN","3PN"];let lo="Studio",vw=null,lim=10;
+const ty=v=>(v/1e9).toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2})+" tỷ";
+const hd=(g,ck)=>g/1.1*(1-ck)*.99*1.12;
+const floor=m=>m.split("-")[1];
+document.getElementById("cnt").textContent=U.length;
+function best(){
+ document.getElementById("fsrc").innerHTML=[["","Tất cả"],["q","Quỹ chung"],["d","Độc quyền SRT"]].map(x=>`<button class="${x[0]===src?'on':''}" data-src="${x[0]}">${x[1]}</button>`).join("");
+ document.getElementById("fl").innerHTML=LO.map(l=>`<button class="${l===lo?'on':''}" data-lo="${l}">${l}</button>`).join("");
+ const L=U.filter(u=>u[1]===lo&&(!src||u[5]===src)),vs=[...new Set(L.map(u=>u[4]))];
+ if(!vs.includes(vw))vw=null;
+ const rows=vs.map(v=>{const a=L.filter(u=>u[4]===v).sort((x,y)=>x[3]-y[3]);const d=a.map(u=>u[2]).filter(Boolean);return [v,a[0],a.length,Math.min(...d),Math.max(...d)]}).sort((x,y)=>x[1][3]-y[1][3]);
+ document.getElementById("best").innerHTML=`<thead><tr><th>View</th><th>Căn rẻ nhất</th><th class="n">DT (m²)</th><th class="n">Niêm yết</th><th class="n">TTS 95%</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${VN[r[0]]}<div class="ref">${r[2]} căn còn</div></td><td><button class="mc" data-calc="${r[1][0]}">${r[1][0]}</button>${DQ(r[1])}<div class="ref">Tầng ${floor(r[1][0])}</div>${NT(r[1])}</td><td class="n">${DT(r[1])}<div class="ref">các căn ${r[3].toFixed(1)}–${r[4].toFixed(1)}</div></td><td class="n">${ty(r[1][3])}</td><td class="n">${ty(hd(r[1][3],.16))}</td></tr>`).join("")+"</tbody>";
+ document.getElementById("lh").textContent=`Danh sách ${lo} từ rẻ đến đắt`;
+ document.getElementById("fv").innerHTML=`<button class="${vw?'':'on'}" data-vw="">Tất cả view</button>`+vs.map(v=>`<button class="${v===vw?'on':''}" data-vw="${v}">${VN[v]}</button>`).join("");
+ const A=L.filter(u=>!vw||u[4]===vw).sort((x,y)=>x[3]-y[3]);
+ document.getElementById("lst").innerHTML=`<thead><tr><th>Mã căn</th><th>View</th><th class="n">DT (m²)</th><th class="n">Niêm yết</th><th class="n">Giá/m²</th></tr></thead><tbody>`+A.slice(0,lim).map(u=>`<tr><td><button class="mc" data-calc="${u[0]}">${u[0]}</button>${DQ(u)}${NT(u)}</td><td>${VN[u[4]]}</td><td class="n">${DT(u)}</td><td class="n">${ty(u[3])}</td><td class="n">${u[2]?(u[3]/u[2]/1e6).toFixed(1)+" tr":"—"}</td></tr>`).join("")+"</tbody>";
+ document.getElementById("more").hidden=A.length<=lim;
+ document.getElementById("more").textContent=`Xem thêm (còn ${A.length-lim} căn)`;
+}
+document.getElementById("can-tot").addEventListener("click",e=>{
+ const a=e.target.closest("[data-lo]"),b=e.target.closest("[data-vw]"),c=e.target.closest("[data-calc]");
+ const sc=e.target.closest("[data-src]");if(sc){src=sc.dataset.src;vw=null;lim=10;best();return}
+ if(a){lo=a.dataset.lo;vw=null;lim=10;best()}
+ else if(b){vw=b.dataset.vw||null;lim=10;best()}
+ else if(e.target.id==="more"){lim+=20;best()}
+ else if(c){const u=U.find(x=>x[0]===c.dataset.calc);document.getElementById("ny").value=u[3].toLocaleString("vi-VN");const cu=document.getElementById("cu");cu.hidden=false;cu.innerHTML=`<b>Căn ${u[0]}</b>${DQ(u)} · ${u[1]} · ${DT(u)} m² · View ${VN[u[4]]}${u[6]?"<br>"+u[6]:""}`;price();location.hash="tinh-gia";scrollTo({top:0})}
+});
+best();
+// căn rẻ trong tab tính giá
+document.getElementById("cheap").innerHTML=LO.map(l=>{
+ const L=U.filter(u=>u[1]===l),vs=[...new Set(L.map(u=>u[4]))];
+ const r=vs.map(v=>L.filter(u=>u[4]===v).sort((x,y)=>x[3]-y[3])[0]).sort((x,y)=>x[3]-y[3]);
+ return `<div class="lbl" style="font-size:15px;color:var(--ink)">${l}</div><div class="leads">${r.map(u=>`<button class="lead" data-calc2="${u[0]}"><span class="tag warm">${VN[u[4]]}</span><b>${u[0]}</b>${DQ(u)} <span class="ref">${DT(u)} m²</span><span class="ld">Niêm yết ${ty(u[3])} · TTS 95% còn ${ty(hd(u[3],.16))} · vay NH ${ty(hd(u[3],0))}</span>${u[6]?`<span class="ld" style="color:var(--acc)">${u[6]}</span>`:""}</button>`).join("")}</div>`}).join("");
+document.getElementById("cheap").addEventListener("click",e=>{const c=e.target.closest("[data-calc2]");if(!c)return;const u=U.find(x=>x[0]===c.dataset.calc2);document.getElementById("ny").value=u[3].toLocaleString("vi-VN");const cu=document.getElementById("cu");cu.hidden=false;cu.innerHTML=`<b>Căn ${u[0]}</b>${DQ(u)} · ${u[1]} · ${DT(u)} m² · View ${VN[u[4]]}${u[6]?"<br>"+u[6]:""}`;price();document.getElementById("ny").scrollIntoView({block:"center"})});
+// tính giá
+const num=v=>+String(v).replace(/[^\d]/g,"")||0;
+const fmt=v=>Math.round(v).toLocaleString("vi-VN")+" đ";
+const PT=[["TTS 95%",.16],["TTS 50%",.12],["TTS 30%",.08],["TT tiến độ",.05],["Vay ngân hàng",0]];
+function price(){
+ const ny=num(document.getElementById("ny").value),gt=document.getElementById("gt").checked;
+ document.getElementById("pt").innerHTML=`<thead><tr><th>Phương thức</th><th class="n">CK</th><th class="n">Tổng HĐ</th>${gt?'<th class="n">Có giới thiệu −2%</th>':''}</tr></thead><tbody>`+PT.map(p=>{const s=ny/1.1*(1-p[1])*.99;return `<tr><td>${p[0]}</td><td class="n">${p[1]*100}%</td><td class="n">${fmt(s*1.12)}</td>${gt?`<td class="n">${fmt(s*.98*1.12)}</td>`:''}</tr>`}).join("")+"</tbody>";
+}
+["ny","gt"].forEach(i=>document.getElementById(i).addEventListener("input",price));price();
+// dòng tiền
+let fill=.58;const F=[.5,.58,.65,.72];
+const fp=document.getElementById("fill");
+function cash(){
+ fp.innerHTML=F.map(f=>`<button class="${f===fill?'on':''}" data-f="${f}">${Math.round(f*100)}%</button>`).join("");
+ const g=num(cg.value),d=num(cd.value),v=Math.min(num(cv.value),70)/100,l=parseFloat(String(cl.value).replace(",","."))/100||0,op=num(cop.value)/100;
+ const rev=d*365*fill,net=rev*(1-op),it=g*v*l,cf=net-it,own=g*(1-v);
+ document.getElementById("dres").textContent=fmt(cf);
+ document.getElementById("dsub").textContent=`Doanh thu ${fmt(rev)} · sau vận hành ${fmt(net)} · lãi vay ${fmt(it)} · tương đương ${own?(cf/own*100).toFixed(1):0}%/năm trên vốn tự có ${fmt(own)}. Chưa tính hỗ trợ lãi suất.`;
+}
+const cg=document.getElementById("cg"),cd=document.getElementById("cd"),cv=document.getElementById("cv"),cl=document.getElementById("cl"),cop=document.getElementById("cop");
+[cg,cd,cv,cl,cop].forEach(x=>x.addEventListener("input",cash));
+fp.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){fill=+b.dataset.f;cash()}});cash();
+// tabs
+const tabs=["goi","bao-cao","tong-hop","so-do","tu-choi","can-tot","tinh-gia","dong-tien","tai-lieu","thong-tin","day-du"];
+function show(h){if(!tabs.includes(h)||(h==="tong-hop"&&myPhone!=="0829980198"))h="goi";document.body.classList.toggle("ongoi",h==="goi");document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===h));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h))}
+addEventListener("hashchange",()=>show(location.hash.slice(1)));
+draw();show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
