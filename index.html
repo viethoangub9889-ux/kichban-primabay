@@ -424,7 +424,7 @@ ov.addEventListener("click",e=>{if(e.target===ov)ov.classList.remove("on")});
 let tt0;function toast(s){const t=document.getElementById("toast");t.textContent=s;t.classList.add("on");clearTimeout(tt0);tt0=setTimeout(()=>t.classList.remove("on"),2400)}
 // ===== lưu trữ (trên máy) + gửi Google Sheet =====
 const SCRIPT_URL="https://script.google.com/macros/s/AKfycbzJznUrzqnwRTefeENaG2mg41vySS4QIRI0Pj-xDB5flahsqy6-Cux60kABJyQ-pw0tRQ/exec";const SKEY="pb2026srt";
-const STAFF=[["Việt Hoàng","0829980198"],["Phạm Đức","0838011995"],["Việt Long","0353473733"],["Đào Quang Trung","0976982240"],["Phạm Mai Chi","0375247858"],["Minh Thuý","0338652529"],["Phạm Phương Thảo","0796350292"]];
+const STAFF=[["Việt Hoàng","0829980198"],["Phạm Đức","0838011995"],["Việt Long","0353473733"],["Đào Quang Trung","0976982240"],["Phạm Mai Chi","0375247858"],["Minh Thuý","0338652529"],["Phạm Phương Thảo","0796350292"],["Nguyễn Hồng Hải","0981463168"]];
 let mine=new Map(),myName="",myPhone="";
 const LS="pb_leads";
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||"[]")}catch(e){return []}}
