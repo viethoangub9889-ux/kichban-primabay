@@ -556,7 +556,7 @@ const tabs=["goi","data-goi","bao-cao","tong-hop","so-do","tu-choi","can-tot","t
 function show(h){if(!tabs.includes(h)||(h==="tong-hop"&&myPhone!=="0829980198"))h="goi";document.body.classList.toggle("ongoi",h==="goi");document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===h));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h))}
 
 // ===== Data gọi (đồng bộ Google Sheet "Data gọi") =====
-const DATA_URL="";
+const DATA_URL="https://script.google.com/macros/s/AKfycbxIBecEB6YgVCnGsdfY7UMou5rei9GwOZtBLNHr-sCZAOUprPoXpI6plaQCTK9fLiL8/exec";
 const DST=["Quan tâm","Hẹn gọi lại","Không nghe máy","Thuê bao / Sai số","Không nhu cầu"];
 let dItems=[],dF="",dInfo=null,dBusy=false;
 const fmtP=v=>String(v).replace(/^(\d{4})(\d{3})(\d{3})$/,"$1 $2 $3");
