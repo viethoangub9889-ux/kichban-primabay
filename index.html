@@ -93,11 +93,12 @@ textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;bord
 @media (prefers-reduced-motion:no-preference){#call .card{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 .dcall{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dcall a.tel{font:700 19px inherit;font-family:inherit;color:var(--acc);text-decoration:none;letter-spacing:.02em}.dst{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dst button{white-space:nowrap;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}.dst button.dq{border-color:var(--acc);color:var(--acc);font-weight:700}.dst button:disabled{opacity:.5}#dsheet[hidden]{display:none!important}
 #data-goi .kpi{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}#data-goi .kp{padding:8px 8px;border-radius:10px}#data-goi .kp span{font-size:11px;line-height:1.25}#data-goi .kp b{font-size:18px;line-height:1.2;white-space:nowrap}#data-goi .kp b small{font-size:12px;font-weight:600;color:var(--mut)}#data-goi .lead{padding:10px 12px;cursor:default}#data-goi .dst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#data-goi .dst button{margin:0;min-height:40px;height:auto;padding:4px 6px;border-radius:10px;font-size:13px;line-height:1.2;white-space:normal;aspect-ratio:auto;width:100%}#data-goi .dcall a.tel{font-size:18px}#data-goi>.sub{font-size:13px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:12px;font-size:14px}.who[hidden]{display:none}.who b{font-weight:600}.who button{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13px inherit;font-family:inherit;cursor:pointer}
 </style>
 </head>
 <body>
 <div class="wrap">
-<header>
+<header><div class="who" id="who" hidden><span>👤 <b id="whoName"></b></span><button type="button" id="logout">Đăng xuất / Đổi tài khoản</button></div>
 <h1>Kịch bản gọi tư vấn Prima Bay Hạ Long</h1>
 <p class="sub">Team Việt Hoàng · Bấm theo câu khách trả lời để sang bước tiếp. Số liệu chính sách theo CSBH 11/2026, cần kiểm lại trước mỗi đợt gọi.</p>
 </header>
@@ -467,9 +468,9 @@ document.getElementById("ms").addEventListener("input",renderMine);
 // ===== đăng nhập bằng số điện thoại =====
 const norm=v=>{v=String(v).replace(/\D/g,"");if(v.startsWith("84"))v="0"+v.slice(2);if(v&&!v.startsWith("0"))v="0"+v;return v};
 function login(ph){const m=STAFF.find(x=>x[1]===norm(ph));if(!m)return false;myName=m[0];myPhone=m[1];try{localStorage.setItem("pb_phone",myPhone)}catch(e){}
- document.getElementById("gate").classList.remove("on");document.getElementById("meName").textContent=myName+" · "+myPhone;document.getElementById("navth").hidden=myPhone!=="0829980198";draw();if(location.hash==="#data-goi")dLoad();return true}
+ document.getElementById("gate").classList.remove("on");document.getElementById("meName").textContent=myName+" · "+myPhone;document.getElementById("whoName").textContent=myName;document.getElementById("who").hidden=false;document.getElementById("navth").hidden=myPhone!=="0829980198";draw();if(location.hash==="#data-goi")dLoad();return true}
 document.getElementById("gform").addEventListener("submit",e=>{e.preventDefault();if(!login(document.getElementById("gph").value))document.getElementById("gerr").textContent="Số này chưa có trong danh sách tư vấn viên. Liên hệ anh Hoàng."});
-document.getElementById("relog").onclick=()=>{try{localStorage.removeItem("pb_phone")}catch(e){}myName="";myPhone="";document.getElementById("navth").hidden=true;if(location.hash==="#tong-hop")location.hash="goi";document.getElementById("gph").value="";document.getElementById("gate").classList.add("on");draw()};
+const doLogout=()=>{document.getElementById("who").hidden=true;dItems=[];dInfo=null;document.getElementById("dl").innerHTML="";document.getElementById("dk").innerHTML="";try{localStorage.removeItem("pb_phone")}catch(e){}myName="";myPhone="";document.getElementById("navth").hidden=true;if(location.hash==="#tong-hop")location.hash="goi";document.getElementById("gph").value="";document.getElementById("gate").classList.add("on");draw()};document.getElementById("relog").onclick=doLogout;document.getElementById("logout").onclick=doLogout;
 mine=new Map(lsGet().map(x=>[x.id,x]));renderMine();
 {let saved="";try{saved=localStorage.getItem("pb_phone")||""}catch(e){}if(!saved||!login(saved))document.getElementById("gate").classList.add("on")}
 // sơ đồ
