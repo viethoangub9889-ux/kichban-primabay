@@ -245,16 +245,16 @@ textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;bord
 const T=s=>`<span class="todo">${s}</span>`;
 const N={
 start:{t:"Mở đầu",st:"Bước 1 · 15 giây đầu",say:[
-"Em chào anh/chị ạ, em là [tên mình] bên SRT, đơn vị phân phối dự án Prima Bay của BIM Land ở Hạ Long ạ.",
-"Dạ hiện bên em đang có suất đầu tư chỉ từ 500 triệu đồng cho căn hộ nghỉ dưỡng phong cách khách sạn ngay cửa ngõ Hạ Long, sổ hồng sử dụng lâu dài ạ.",
-"Anh/chị có muốn xem 500 triệu thì được căn như thế nào không ạ?"],
-tip:"Nói chậm, nhấn vào <b>\"500 triệu\"</b> và <b>\"sổ hồng lâu dài\"</b>, rồi dừng chờ khách trả lời, đừng nói tiếp. <b>Khách tự để lại số (ads):</b> chèn trước câu 2: \"Anh/chị vừa để lại thông tin quan tâm Prima Bay nên em gọi lại ạ.\" <b>Khách từ người giới thiệu:</b> chèn \"Em được anh/chị [tên người giới thiệu] giới thiệu ạ.\"  <b>500 triệu là gì:</b> vốn ban đầu của căn rẻ nhất khi chọn phương án vay ngân hàng. Khách hỏi căn cụ thể thì mở tab Tính giá, chọn phương thức Vay NH để báo đúng số.",
-o:[["Ừ, 500 triệu được căn thế nào?","hook"],["Đang bận","busy"],["Sao em có số của anh/chị?","forgot"],["Không quan tâm","o_noneed",1]]},
+"Em chào anh/chị ạ, em là [tên mình] bên SRT, phân phối dự án Prima Bay của BIM Land ở Bãi Cháy, Hạ Long ạ.",
+"Bên em đang có căn hộ nghỉ dưỡng phong cách khách sạn, sổ hồng sử dụng lâu dài, vay ngân hàng thì vốn ban đầu từ khoảng 500 triệu.",
+"Anh/chị đang tìm căn để đầu tư cho thuê hay để gia đình đi nghỉ ạ?"],
+tip:"Nói chậm, giọng tự nhiên. Câu cuối là câu hỏi chọn 1 trong 2, không hỏi \"có... không ạ\", vì khách sẽ trả lời \"không\". Hỏi xong thì dừng chờ khách trả lời. <b>Khách tự để lại số (ads):</b> chèn trước câu 2: \"Anh/chị vừa để lại thông tin quan tâm Prima Bay nên em gọi lại ạ.\" <b>Khách từ người giới thiệu:</b> chèn \"Em được anh/chị [tên người giới thiệu] giới thiệu ạ.\"  <b>500 triệu là gì:</b> vốn ban đầu của căn rẻ nhất khi chọn phương án vay ngân hàng. Khách hỏi căn cụ thể thì mở tab Tính giá, chọn phương thức Vay NH để báo đúng số.",
+o:[["Đầu tư cho thuê","invest"],["Để gia đình đi nghỉ","resort"],["500 triệu được căn nào?","hook"],["Đang bận","busy"],["Sao em có số của anh/chị?","forgot"],["Không quan tâm","o_noneed",1]]},
 busy:{t:"Khách đang bận",st:"Nhánh phụ",say:["Dạ em xin lỗi đã làm phiền ạ. Dạ vâng, không biết anh/chị có dùng Zalo theo số có đuôi [đọc lại đuôi số của khách] không ạ? Để em kết bạn gửi anh/chị thông tin tổng quan ạ.","Em gọi lại lúc nào tiện hơn ạ, chiều nay hay sáng mai ạ?"],
 tip:"Đọc 3 đến 4 số cuối để khách xác nhận, không đọc cả số. Luôn đưa 2 lựa chọn giờ, không hỏi \"khi nào anh/chị rảnh\".",o:[["Chốt được giờ gọi lại","e_callback"]]},
-forgot:{t:"Khách hỏi sao có số",st:"Nhánh phụ",say:["Dạ, anh/chị nằm trong danh sách khách quan tâm đầu tư bất động sản ở Hạ Long ạ, hoặc có thể anh/chị đã bấm xem tin căn hộ nghỉ dưỡng Hạ Long trên Facebook. Nếu anh/chị không muốn nhận thông tin, em sẽ không làm phiền nữa ạ.","Còn nếu tiện, em nói nhanh 30 giây vì sao 500 triệu đã có suất đầu tư ở đây nhé anh/chị?"],
+forgot:{t:"Khách hỏi sao có số",st:"Nhánh phụ",say:["Dạ, anh/chị nằm trong danh sách khách quan tâm đầu tư bất động sản ở Hạ Long ạ, hoặc có thể anh/chị đã bấm xem tin căn hộ nghỉ dưỡng Hạ Long trên Facebook. Nếu anh/chị không muốn nhận thông tin, em sẽ không làm phiền nữa ạ.","Còn nếu anh/chị đang tìm hiểu, anh/chị quan tâm để đầu tư cho thuê hay để gia đình đi nghỉ ạ?"],
 tip:"Trả lời thật, không bịa nguồn số. Khách khó chịu thì xin lỗi, chào và bấm trạng thái Không nhu cầu.",
-o:[["Ừ, nói đi","hook"],["Không quan tâm","o_noneed",1]]},
+o:[["Đầu tư cho thuê","invest"],["Để gia đình đi nghỉ","resort"],["Không quan tâm","o_noneed",1]]},
 hook:{t:"Giới thiệu nhanh",st:"Bước 2 · 30 giây",say:[
 "Dạ, 500 triệu là vốn ban đầu cho căn giá tốt nhất khi anh/chị chọn phương án vay ngân hàng, phần còn lại ngân hàng hỗ trợ ạ.",
 "Prima Bay nằm ngay cửa ngõ Bán đảo 1, khu đô thị Halong Marina, Bãi Cháy, mặt đường Hoàng Quốc Việt, nhìn ra biển và hồ nhạc nước. Chủ đầu tư BIM Land, thành viên BIM Group. 2 tòa tháp 30 tầng, 2.963 căn, hơn 80 tiện ích chuẩn resort: hồ bơi vô cực view vịnh, rooftop bar, gym, khu vui chơi nước, trung tâm thương mại ở khối đế.",
