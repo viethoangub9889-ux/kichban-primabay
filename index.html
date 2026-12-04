@@ -91,6 +91,7 @@ textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;bord
 .tag{float:right;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px}.tag.hot{background:var(--coral);color:#fff}.tag.warm{background:var(--warn);color:var(--warni)}.tag.cold{background:var(--cus);color:var(--cusi)}.tag.none{background:var(--card);color:var(--mut)}td.n .ref{white-space:normal}.dq{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap;vertical-align:middle}.mc{border:0;background:none;padding:0;font:700 15px inherit;font-family:inherit;color:var(--acc);text-decoration:underline;cursor:pointer;white-space:nowrap;min-height:32px}
 @media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 4px}.mc{font-size:13.5px}}
 @media (prefers-reduced-motion:no-preference){#call .card{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+.dcall{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dcall a.tel{font:700 19px inherit;font-family:inherit;color:var(--acc);text-decoration:none;letter-spacing:.02em}.dst{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dst button{white-space:nowrap;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}.dst button.q{border-color:var(--acc);color:var(--acc);font-weight:700}.dst button:disabled{opacity:.5}#dsheet[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -100,11 +101,19 @@ textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;bord
 <p class="sub">Team Việt Hoàng · Bấm theo câu khách trả lời để sang bước tiếp. Số liệu chính sách theo CSBH 11/2026, cần kiểm lại trước mỗi đợt gọi.</p>
 </header>
 <nav id="nav">
-<a href="#goi">Gọi theo nhánh</a><a href="#bao-cao">Khách của tôi</a><a href="#tong-hop" id="navth" hidden>Báo cáo team</a><a href="#so-do">Sơ đồ tổng</a><a href="#tu-choi">Xử lý từ chối</a><a href="#can-tot">Căn giá tốt</a><a href="#tinh-gia">Tính giá</a><a href="#dong-tien">Dòng tiền</a><a href="#tai-lieu">Tài liệu SRT</a><a href="#thong-tin">Thông tin dự án</a><a href="#day-du">Toàn bộ kịch bản</a>
+<a href="#goi">Gọi theo nhánh</a><a href="#data-goi">Data gọi</a><a href="#bao-cao">Khách của tôi</a><a href="#tong-hop" id="navth" hidden>Báo cáo team</a><a href="#so-do">Sơ đồ tổng</a><a href="#tu-choi">Xử lý từ chối</a><a href="#can-tot">Căn giá tốt</a><a href="#tinh-gia">Tính giá</a><a href="#dong-tien">Dòng tiền</a><a href="#tai-lieu">Tài liệu SRT</a><a href="#thong-tin">Thông tin dự án</a><a href="#day-du">Toàn bộ kịch bản</a>
 </nav>
 
 <section id="goi"><div id="call"></div>
 <div class="dock"><div class="dw"><button class="btn" id="backb">← Quay lại</button><button class="btn" id="newb">↺ Khách tiếp</button><button class="btn p" id="endb">Kết thúc & ghi chú</button></div></div>
+</section>
+<section id="data-goi">
+<h2>Data gọi hôm nay</h2>
+<p class="sub">Mỗi ngày mở 100 số mới. Gọi xong bấm trạng thái ngay để số biến khỏi danh sách. Số không nghe máy sẽ tự quay lại sau 2 ngày (tối đa 3 lần).</p>
+<div class="kpi" id="dk"></div>
+<div class="pill" id="dfl"></div>
+<div id="dl" class="leads" style="margin-top:10px"></div>
+<p style="margin-top:12px"><button class="btn" id="drf">↻ Tải lại danh sách</button> <a class="btn" id="dsheet" hidden style="display:inline-flex;align-items:center;text-decoration:none" href="https://docs.google.com/spreadsheets/d/1nhnpWXNLLikmzaf4xRa5dGAksD4_aK_hJ0R239NKB58/edit">Mở Sheet Data gọi ↗</a></p>
 </section>
 <section id="bao-cao">
 <h2>Khách của tôi</h2>
@@ -364,7 +373,7 @@ call.addEventListener("click",e=>{if(e.target.closest('[data-act="note"]'))openS
 function newCall(){hist=["start"];draw();scrollTo({top:0})}
 function open(id){hist=id==="start"?["start"]:["start",id];location.hash="goi";draw();show("goi");scrollTo({top:0})}
 // ===== ghi chú khách =====
-const MUC=["Nóng","Ấm","Lạnh","Không nhu cầu"],LOAI=["Studio","Studio+","2PN","3PN"],VIEW=["Biển","Hồ nhạc nước","Hoàng Quốc Việt","QL18","Nội khu"],NGUON=["Ads Facebook","Giới thiệu","Khác"];
+const MUC=["Nóng","Ấm","Lạnh","Không nhu cầu"],LOAI=["Studio","Studio+","2PN","3PN"],VIEW=["Biển","Hồ nhạc nước","Hoàng Quốc Việt","QL18","Nội khu"],NGUON=["Ads Facebook","Giới thiệu","Data gọi","Khác"];
 const KQ={e_zalo:"Đã kết bạn Zalo",e_visit:"Hẹn đi xem",e_callback:"Hẹn gọi lại",e_nurture:"Chăm sóc dài hạn"};
 const MG={e_visit:"Nóng",e_zalo:"Ấm",e_callback:"Ấm",e_nurture:"Lạnh"};
 let edit=null,form={};
@@ -457,7 +466,7 @@ document.getElementById("ms").addEventListener("input",renderMine);
 // ===== đăng nhập bằng số điện thoại =====
 const norm=v=>{v=String(v).replace(/\D/g,"");if(v.startsWith("84"))v="0"+v.slice(2);if(v&&!v.startsWith("0"))v="0"+v;return v};
 function login(ph){const m=STAFF.find(x=>x[1]===norm(ph));if(!m)return false;myName=m[0];myPhone=m[1];try{localStorage.setItem("pb_phone",myPhone)}catch(e){}
- document.getElementById("gate").classList.remove("on");document.getElementById("meName").textContent=myName+" · "+myPhone;document.getElementById("navth").hidden=myPhone!=="0829980198";draw();return true}
+ document.getElementById("gate").classList.remove("on");document.getElementById("meName").textContent=myName+" · "+myPhone;document.getElementById("navth").hidden=myPhone!=="0829980198";draw();if(location.hash==="#data-goi")dLoad();return true}
 document.getElementById("gform").addEventListener("submit",e=>{e.preventDefault();if(!login(document.getElementById("gph").value))document.getElementById("gerr").textContent="Số này chưa có trong danh sách tư vấn viên. Liên hệ anh Hoàng."});
 document.getElementById("relog").onclick=()=>{try{localStorage.removeItem("pb_phone")}catch(e){}myName="";myPhone="";document.getElementById("navth").hidden=true;if(location.hash==="#tong-hop")location.hash="goi";document.getElementById("gph").value="";document.getElementById("gate").classList.add("on");draw()};
 mine=new Map(lsGet().map(x=>[x.id,x]));renderMine();
@@ -543,8 +552,43 @@ const cg=document.getElementById("cg"),cd=document.getElementById("cd"),cv=docum
 [cg,cd,cv,cl,cop].forEach(x=>x.addEventListener("input",cash));
 fp.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){fill=+b.dataset.f;cash()}});cash();
 // tabs
-const tabs=["goi","bao-cao","tong-hop","so-do","tu-choi","can-tot","tinh-gia","dong-tien","tai-lieu","thong-tin","day-du"];
+const tabs=["goi","data-goi","bao-cao","tong-hop","so-do","tu-choi","can-tot","tinh-gia","dong-tien","tai-lieu","thong-tin","day-du"];
 function show(h){if(!tabs.includes(h)||(h==="tong-hop"&&myPhone!=="0829980198"))h="goi";document.body.classList.toggle("ongoi",h==="goi");document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id===h));document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+h))}
+
+// ===== Data gọi (đồng bộ Google Sheet "Data gọi") =====
+const DATA_URL="";
+const DST=["Quan tâm","Hẹn gọi lại","Không nghe máy","Thuê bao / Sai số","Không nhu cầu"];
+let dItems=[],dF="",dInfo=null,dBusy=false;
+const fmtP=v=>String(v).replace(/^(\d{4})(\d{3})(\d{3})$/,"$1 $2 $3");
+async function dLoad(){
+ const L=document.getElementById("dl");document.getElementById("dsheet").hidden=myPhone!=="0829980198";
+ if(!myName){L.innerHTML="";return}
+ if(!DATA_URL){L.innerHTML='<p class="sub">Anh Hoàng chưa cài xong kết nối Data gọi.</p>';return}
+ if(dBusy)return;dBusy=true;L.innerHTML='<p class="sub">Đang tải danh sách…</p>';
+ try{const r=await fetch(DATA_URL+"?"+new URLSearchParams({k:SKEY,a:"list",sale:myName}));const j=await r.json();if(!j.ok)throw j.err;dItems=j.items;dInfo=j}
+ catch(e){L.innerHTML='<p class="err">Không tải được danh sách, kiểm tra mạng rồi bấm Tải lại.</p>';dBusy=false;return}
+ dBusy=false;dRender();
+}
+function dRender(){
+ const j=dInfo||{};
+ document.getElementById("dk").innerHTML=[["Cần gọi",dItems.length],["Đã gọi hôm nay",j.homNay||0],["Quan tâm",j.quanTam||0],["Còn lại / tổng",(j.conLai||0)+" / "+(j.tong||0)]].map(k=>`<div class="kp"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+ const nMoi=dItems.filter(x=>!x.lai).length,nLai=dItems.length-nMoi;
+ document.getElementById("dfl").innerHTML=[["","Tất cả"],["moi","Số mới ("+nMoi+")"],["lai","Gọi lại ("+nLai+")"]].map(f=>`<button class="${f[0]===dF?'on':''}" data-df="${f[0]}">${f[1]}</button>`).join("");
+ const a=dItems.filter(x=>!dF||(dF==="lai"?x.lai:!x.lai));
+ document.getElementById("dl").innerHTML=!j.tong?'<p class="sub">Bạn chưa được chia data. Liên hệ anh Hoàng.</p>':a.length?a.map(x=>`<div class="lead" data-row="${x.row}"><div class="dcall"><a class="tel" href="tel:${esc(x.sdt)}">📞 ${esc(fmtP(x.sdt))}</a><span class="ref">Lô ${esc(x.lo)}</span>${x.lai?`<span class="tag warm">${x.st==="Hẹn gọi lại"?"Hẹn gọi lại":"Gọi lại lần "+(x.n+1)}</span>`:""}</div>${x.note?`<span class="ld">${esc(x.note)}</span>`:""}<div class="dst">${DST.map(s=>`<button data-st="${esc(s)}" class="${s==="Quan tâm"?"q":""}">${esc(s)}</button>`).join("")}</div></div>`).join(""):'<p class="sub">Hết số cần gọi hôm nay. Mai app tự mở lô mới.</p>';
+}
+document.getElementById("data-goi").addEventListener("click",async e=>{
+ const f=e.target.closest("[data-df]");if(f){dF=f.dataset.df;dRender();return}
+ if(e.target.id==="drf"){dLoad();return}
+ const b=e.target.closest("[data-st]");if(!b)return;
+ const card=b.closest("[data-row]"),x=dItems.find(i=>String(i.row)===card.dataset.row),st=b.dataset.st;
+ card.querySelectorAll("[data-st]").forEach(k=>k.disabled=true);
+ try{const r=await fetch(DATA_URL+"?"+new URLSearchParams({k:SKEY,a:"mark",sale:myName,row:x.row,sdt:x.sdt,st}));const j=await r.json();if(!j.ok)throw j.err}
+ catch(err){card.querySelectorAll("[data-st]").forEach(k=>k.disabled=false);toast("Chưa lưu được, thử lại");return}
+ dItems=dItems.filter(i=>i!==x);if(dInfo){dInfo.homNay=(dInfo.homNay||0)+1;if(!x.st){dInfo.conLai--}if(st==="Quan tâm")dInfo.quanTam++}dRender();toast("Đã lưu: "+st);
+ if(st==="Quan tâm"){openSheet();form.nguon="Data gọi";form.sdt=x.sdt;form.muc="Ấm";form.kq="Quan tâm (data gọi)";document.getElementById("f_sdt").value=x.sdt;document.getElementById("f_kq").value=form.kq;shb.querySelectorAll('[data-f="nguon"] button').forEach(k=>k.classList.toggle("on",k.dataset.v==="Data gọi"));shb.querySelectorAll('[data-f="muc"] button').forEach(k=>k.classList.toggle("on",k.dataset.v==="Ấm"));updHref()}
+});
+addEventListener("hashchange",()=>{if(location.hash==="#data-goi")dLoad()});
 addEventListener("hashchange",()=>show(location.hash.slice(1)));
 draw();show(location.hash.slice(1));
 }
