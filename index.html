@@ -245,11 +245,11 @@ textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;bord
 const T=s=>`<span class="todo">${s}</span>`;
 const N={
 start:{t:"Mở đầu",st:"Bước 1 · 15 giây đầu",say:[
-"Em chào anh/chị ạ, em là [tên mình] bên dự án Prima Bay của BIM Land tại Bãi Cháy, Hạ Long ạ.",
-"Bên em đang có căn hộ nghỉ dưỡng phong cách khách sạn, sổ hồng sử dụng lâu dài. Chỉ từ khoảng 500 triệu vốn ban đầu, anh/chị đã sở hữu được căn Studio view vịnh Hạ Long, tổng giá chỉ hơn 1 tỷ.",
-"Anh/chị cho em xin 2 phút để em giới thiệu kỹ hơn về căn này nhé ạ."],
-tip:"Nói chậm, giọng tự nhiên. Nhấn vào <b>\"500 triệu\"</b>, <b>\"view vịnh\"</b> và <b>\"hơn 1 tỷ\"</b>. Câu cuối nói như một lời đề nghị, giọng chắc, không hỏi \"được không ạ\" để khách khỏi trả lời \"không\". Nói xong thì dừng chờ khách. <b>Khách tự để lại số (ads):</b> chèn trước câu 2: \"Anh/chị vừa để lại thông tin quan tâm Prima Bay nên em gọi lại ạ.\" <b>Khách từ người giới thiệu:</b> chèn \"Em được anh/chị [tên người giới thiệu] giới thiệu ạ.\"  <b>500 triệu là gì:</b> vốn ban đầu của căn rẻ nhất khi chọn phương án vay ngân hàng. Khách hỏi căn cụ thể thì mở tab Tính giá, chọn phương thức Vay NH để báo đúng số.",
-o:[["Ừ, em nói đi","hook"],["Hơn 1 tỷ là căn nào?","price"],["Đang bận","busy"],["Sao em có số của anh/chị?","forgot"],["Không quan tâm","o_noneed",1]]},
+"Em chào anh/chị ạ, em là [tên mình] gọi cho mình từ dự án Prima Bay Hạ Long ạ.",
+"Bên em đang mở bán căn hộ khách sạn nghỉ dưỡng, sổ hồng sử dụng lâu dài. Vốn ban đầu chỉ từ 500 triệu là mình đã có thể sở hữu được 1 căn hộ view vịnh Hạ Long.",
+"Em xin anh/chị 2 phút để trao đổi kỹ hơn về sản phẩm căn hộ này với anh/chị được không ạ?"],
+tip:"Nói chậm, giọng tự nhiên. Nhấn vào <b>\"500 triệu\"</b> và <b>\"view vịnh Hạ Long\"</b>. Hỏi xong thì dừng chờ khách trả lời. <b>Khách tự để lại số (ads):</b> chèn trước câu 2: \"Anh/chị vừa để lại thông tin quan tâm Prima Bay nên em gọi lại ạ.\" <b>Khách từ người giới thiệu:</b> chèn \"Em được anh/chị [tên người giới thiệu] giới thiệu ạ.\"  <b>500 triệu là gì:</b> vốn ban đầu của căn rẻ nhất khi chọn phương án vay ngân hàng. Khách hỏi căn cụ thể thì mở tab Tính giá, chọn phương thức Vay NH để báo đúng số.",
+o:[["Ừ, em nói đi","hook"],["500 triệu là căn nào?","price"],["Đang bận","busy"],["Sao em có số của anh/chị?","forgot"],["Không quan tâm","o_noneed",1]]},
 busy:{t:"Khách đang bận",st:"Nhánh phụ",say:["Dạ em xin lỗi đã làm phiền ạ. Dạ vâng, không biết anh/chị có dùng Zalo theo số có đuôi [đọc lại đuôi số của khách] không ạ? Để em kết bạn gửi anh/chị thông tin tổng quan ạ.","Em gọi lại lúc nào tiện hơn ạ, chiều nay hay sáng mai ạ?"],
 tip:"Đọc 3 đến 4 số cuối để khách xác nhận, không đọc cả số. Luôn đưa 2 lựa chọn giờ, không hỏi \"khi nào anh/chị rảnh\".",o:[["Chốt được giờ gọi lại","e_callback"]]},
 forgot:{t:"Khách hỏi sao có số",st:"Nhánh phụ",say:["Dạ, anh/chị nằm trong danh sách khách quan tâm đầu tư bất động sản ở Hạ Long ạ, hoặc có thể anh/chị đã bấm xem tin căn hộ nghỉ dưỡng Hạ Long trên Facebook. Nếu anh/chị không muốn nhận thông tin, em sẽ không làm phiền nữa ạ.","Còn nếu anh/chị đang tìm hiểu, anh/chị quan tâm để đầu tư cho thuê hay để gia đình đi nghỉ ạ?"],
