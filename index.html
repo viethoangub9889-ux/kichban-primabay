@@ -91,7 +91,8 @@ textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;bord
 .tag{float:right;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px}.tag.hot{background:var(--coral);color:#fff}.tag.warm{background:var(--warn);color:var(--warni)}.tag.cold{background:var(--cus);color:var(--cusi)}.tag.none{background:var(--card);color:var(--mut)}td.n .ref{white-space:normal}.dq{display:inline-block;font-size:11px;font-weight:700;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:0 7px;margin-left:4px;white-space:nowrap;vertical-align:middle}.mc{border:0;background:none;padding:0;font:700 15px inherit;font-family:inherit;color:var(--acc);text-decoration:underline;cursor:pointer;white-space:nowrap;min-height:32px}
 @media(max-width:600px){table{font-size:13.5px}th,td{padding:7px 4px}.mc{font-size:13.5px}}
 @media (prefers-reduced-motion:no-preference){#call .card{animation:in .22s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
-.dcall{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dcall a.tel{font:700 19px inherit;font-family:inherit;color:var(--acc);text-decoration:none;letter-spacing:.02em}.dst{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dst button{white-space:nowrap;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}.dst button.q{border-color:var(--acc);color:var(--acc);font-weight:700}.dst button:disabled{opacity:.5}#dsheet[hidden]{display:none!important}
+.dcall{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.dcall a.tel{font:700 19px inherit;font-family:inherit;color:var(--acc);text-decoration:none;letter-spacing:.02em}.dst{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.dst button{white-space:nowrap;min-height:40px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}.dst button.dq{border-color:var(--acc);color:var(--acc);font-weight:700}.dst button:disabled{opacity:.5}#dsheet[hidden]{display:none!important}
+#data-goi .kpi{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}#data-goi .kp{padding:8px 8px;border-radius:10px}#data-goi .kp span{font-size:11px;line-height:1.25}#data-goi .kp b{font-size:18px;line-height:1.2;white-space:nowrap}#data-goi .kp b small{font-size:12px;font-weight:600;color:var(--mut)}#data-goi .lead{padding:10px 12px;cursor:default}#data-goi .dst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#data-goi .dst button{margin:0;min-height:40px;height:auto;padding:4px 6px;border-radius:10px;font-size:13px;line-height:1.2;white-space:normal;aspect-ratio:auto;width:100%}#data-goi .dcall a.tel{font-size:18px}#data-goi>.sub{font-size:13px}
 </style>
 </head>
 <body>
@@ -557,6 +558,7 @@ function show(h){if(!tabs.includes(h)||(h==="tong-hop"&&myPhone!=="0829980198"))
 
 // ===== Data gọi (đồng bộ Google Sheet "Data gọi") =====
 const DATA_URL="https://script.google.com/macros/s/AKfycbxIBecEB6YgVCnGsdfY7UMou5rei9GwOZtBLNHr-sCZAOUprPoXpI6plaQCTK9fLiL8/exec";
+const DLB={"Thuê bao / Sai số":"Sai số","Không nghe máy":"Không nghe"};
 const DST=["Quan tâm","Hẹn gọi lại","Không nghe máy","Thuê bao / Sai số","Không nhu cầu"];
 let dItems=[],dF="",dInfo=null,dBusy=false;
 const fmtP=v=>String(v).replace(/^(\d{4})(\d{3})(\d{3})$/,"$1 $2 $3");
@@ -571,11 +573,11 @@ async function dLoad(){
 }
 function dRender(){
  const j=dInfo||{};
- document.getElementById("dk").innerHTML=[["Cần gọi",dItems.length],["Đã gọi hôm nay",j.homNay||0],["Quan tâm",j.quanTam||0],["Còn lại / tổng",(j.conLai||0)+" / "+(j.tong||0)]].map(k=>`<div class="kp"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+ document.getElementById("dk").innerHTML=[["Cần gọi",dItems.length],["Gọi hôm nay",j.homNay||0],["Quan tâm",j.quanTam||0],["Còn lại",(j.conLai||0)]].map(k=>`<div class="kp"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
  const nMoi=dItems.filter(x=>!x.lai).length,nLai=dItems.length-nMoi;
  document.getElementById("dfl").innerHTML=[["","Tất cả"],["moi","Số mới ("+nMoi+")"],["lai","Gọi lại ("+nLai+")"]].map(f=>`<button class="${f[0]===dF?'on':''}" data-df="${f[0]}">${f[1]}</button>`).join("");
  const a=dItems.filter(x=>!dF||(dF==="lai"?x.lai:!x.lai));
- document.getElementById("dl").innerHTML=!j.tong?'<p class="sub">Bạn chưa được chia data. Liên hệ anh Hoàng.</p>':a.length?a.map(x=>`<div class="lead" data-row="${x.row}"><div class="dcall"><a class="tel" href="tel:${esc(x.sdt)}">📞 ${esc(fmtP(x.sdt))}</a><span class="ref">Lô ${esc(x.lo)}</span>${x.lai?`<span class="tag warm">${x.st==="Hẹn gọi lại"?"Hẹn gọi lại":"Gọi lại lần "+(x.n+1)}</span>`:""}</div>${x.note?`<span class="ld">${esc(x.note)}</span>`:""}<div class="dst">${DST.map(s=>`<button data-st="${esc(s)}" class="${s==="Quan tâm"?"q":""}">${esc(s)}</button>`).join("")}</div></div>`).join(""):'<p class="sub">Hết số cần gọi hôm nay. Mai app tự mở lô mới.</p>';
+ document.getElementById("dl").innerHTML=!j.tong?'<p class="sub">Bạn chưa được chia data. Liên hệ anh Hoàng.</p>':a.length?a.map(x=>`<div class="lead" data-row="${x.row}"><div class="dcall"><a class="tel" href="tel:${esc(x.sdt)}">📞 ${esc(fmtP(x.sdt))}</a><span class="ref">Lô ${esc(x.lo)}</span>${x.lai?`<span class="tag warm">${x.st==="Hẹn gọi lại"?"Hẹn gọi lại":"Gọi lại lần "+(x.n+1)}</span>`:""}</div>${x.note?`<span class="ld">${esc(x.note)}</span>`:""}<div class="dst">${DST.map(s=>`<button data-st="${esc(s)}" class="${s==="Quan tâm"?"dq":""}">${esc(DLB[s]||s)}</button>`).join("")}</div></div>`).join(""):'<p class="sub">Hết số cần gọi hôm nay. Mai app tự mở lô mới.</p>';
 }
 document.getElementById("data-goi").addEventListener("click",async e=>{
  const f=e.target.closest("[data-df]");if(f){dF=f.dataset.df;dRender();return}
