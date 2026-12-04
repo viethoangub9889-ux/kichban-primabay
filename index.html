@@ -245,13 +245,15 @@ textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;bord
 const T=s=>`<span class="todo">${s}</span>`;
 const N={
 start:{t:"Mở đầu",st:"Bước 1 · 15 giây đầu",say:[
-"Em chào anh/chị ạ, em là [tên mình] bên tư vấn dự án Prima Bay Hạ Long.",
-"Anh/chị vừa để lại thông tin quan tâm căn hộ Prima Bay ở Bãi Cháy, em gọi lại để gửi anh/chị thông tin giá và chính sách mới nhất. Anh/chị cho em xin 2 phút được không ạ?"],
-tip:"<b>Khách từ người giới thiệu:</b> thay câu 2 bằng \"Em được anh/chị [tên người giới thiệu] giới thiệu, nói anh/chị đang tìm căn hộ ở Hạ Long…\". Giọng vui, nói chậm, cười khi nói.",
-o:[["Ok em, nói đi","hook"],["Đang bận","busy"],["Anh/chị có để lại số đâu?","forgot"],["Không quan tâm","o_noneed",1]]},
+"Em chào anh/chị ạ, em là [tên mình] bên SRT, đơn vị phân phối dự án Prima Bay của BIM Land ở Hạ Long ạ.",
+"Em gọi báo anh/chị một tin: hiện chỉ từ 500 triệu đồng là đã có suất đầu tư căn hộ nghỉ dưỡng phong cách khách sạn ngay cửa ngõ Hạ Long, sổ hồng sử dụng lâu dài.",
+"Anh/chị có tò mò 500 triệu thì được căn như thế nào không ạ?"],
+tip:"Nói chậm, nhấn vào <b>\"500 triệu\"</b> và <b>\"sổ hồng lâu dài\"</b>, rồi dừng chờ khách trả lời, đừng nói tiếp. <b>Khách tự để lại số (ads):</b> chèn trước câu 2: \"Anh/chị vừa để lại thông tin quan tâm Prima Bay nên em gọi lại ạ.\" <b>Khách từ người giới thiệu:</b> chèn \"Em được anh/chị [tên người giới thiệu] giới thiệu ạ.\" <br><span class=\"todo\" style=\"white-space:normal;display:inline-block;margin-top:6px\">CẦN BỔ SUNG: 500 triệu là suất đầu tư ban đầu theo brochure CĐT. Giá căn và tiến độ thanh toán xem tab Tính giá; anh Hoàng xác nhận cách giải thích cho khách.</span>",
+o:[["Ừ, 500 triệu được căn thế nào?","hook"],["Đang bận","busy"],["Sao em có số của anh/chị?","forgot"],["Không quan tâm","o_noneed",1]]},
 busy:{t:"Khách đang bận",st:"Nhánh phụ",say:["Dạ em xin lỗi đã làm phiền ạ. Dạ vâng, không biết anh/chị có dùng Zalo theo số có đuôi [đọc lại đuôi số của khách] không ạ? Để em kết bạn gửi anh/chị thông tin tổng quan ạ.","Em gọi lại lúc nào tiện hơn ạ, chiều nay hay sáng mai ạ?"],
 tip:"Đọc 3 đến 4 số cuối để khách xác nhận, không đọc cả số. Luôn đưa 2 lựa chọn giờ, không hỏi \"khi nào anh/chị rảnh\".",o:[["Chốt được giờ gọi lại","e_callback"]]},
-forgot:{t:"Khách không nhớ để lại số",st:"Nhánh phụ",say:["Dạ có thể anh/chị bấm xem tin về căn hộ nghỉ dưỡng ở Hạ Long trên Facebook ạ. Bên em đang có dự án Prima Bay ngay khu Halong Marina, Bãi Cháy, giá và chính sách đang tốt. Em xin 2 phút giới thiệu nhanh nhé?"],
+forgot:{t:"Khách hỏi sao có số",st:"Nhánh phụ",say:["Dạ, anh/chị nằm trong danh sách khách quan tâm đầu tư bất động sản ở Hạ Long ạ, hoặc có thể anh/chị đã bấm xem tin căn hộ nghỉ dưỡng Hạ Long trên Facebook. Nếu anh/chị không muốn nhận thông tin, em sẽ không làm phiền nữa ạ.","Còn nếu tiện, em nói nhanh 30 giây vì sao 500 triệu đã có suất đầu tư ở đây nhé anh/chị?"],
+tip:"Trả lời thật, không bịa nguồn số. Khách khó chịu thì xin lỗi, chào và bấm trạng thái Không nhu cầu.",
 o:[["Ừ, nói đi","hook"],["Không quan tâm","o_noneed",1]]},
 hook:{t:"Giới thiệu nhanh",st:"Bước 2 · 30 giây",say:[
 "Prima Bay nằm ngay cửa ngõ Bán đảo 1, khu đô thị Halong Marina, Bãi Cháy, mặt đường Hoàng Quốc Việt, nhìn ra biển và hồ nhạc nước. Chủ đầu tư BIM Land, thành viên BIM Group. 2 tòa tháp 30 tầng, 2.963 căn, hơn 80 tiện ích chuẩn resort: hồ bơi vô cực view vịnh, rooftop bar, gym, khu vui chơi nước, trung tâm thương mại ở khối đế.",
