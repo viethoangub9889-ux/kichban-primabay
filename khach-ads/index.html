@@ -64,6 +64,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}th,t
 <div class="who" id="who" hidden><span>👤 <b id="whoName"></b></span><button type="button" id="logout">Đăng xuất</button></div>
 <div class="bell" id="bell" hidden><span id="bellTx">Bật thông báo để biết ngay khi có khách mới chia cho mình.</span><button class="sm" id="bellB">🔔 Bật thông báo</button></div>
 </header>
+<div class="bell" id="pend" hidden></div>
 <div class="kpi" id="ak"></div>
 <div class="pill" id="afl"></div>
 <input id="as" placeholder="Tìm tên, số, ghi chú" style="margin:8px 0" autocomplete="off">
@@ -99,6 +100,11 @@ const API="";
 const AST=["Mới - Chưa gọi","Đã gọi - Không nghe","Đã nhắn - Chờ trả lời","Đã gọi - Chờ trả lời","Đang tư vấn","Hẹn xem dự án","Boom - Không đến xem","Đã cọc","Đã mua","Khách từ chối","Sai số"];
 const XONG=["Đã cọc","Đã mua","Khách từ chối","Không tiềm năng","Sai số"];
 const AMUC=["Nóng","Ấm","Lạnh"],AMD=["Để ở","Đầu tư"];
+const ALOAI=["Studio","Studio+","2PN","3PN","Chưa rõ"],ATV=["Mới chào","Đã hỏi nhu cầu","Đã gửi giá, phương án","Đã hẹn xem","Đã xem dự án","Đang chốt"],AZALO=["Đã kết bạn","Đã gửi, chờ đồng ý","Chưa kết bạn","Không dùng Zalo"];
+const KHONG_NOI=["Đã gọi - Không nghe","Đã nhắn - Chờ trả lời","Sai số"];
+let aEd={},aEd0="";
+function edInit(x){aEd={st:x.st,muc:x.muc||"",md:x.md||"",loai:String(x.loai||"").split(/,\s*/).filter(v=>ALOAI.includes(v)),tv:x.tv||"",zalo:x.zalo||""};aEd0=JSON.stringify(aEd)}
+const chipRow=(k,arr,multi)=>arr.map(s=>`<button type="button" data-ach="${k}" data-v="${esc(s)}" class="${(multi?aEd[k].includes(s):aEd[k]===s)?"on":""}">${esc(s)}</button>`).join("");
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmtP=v=>String(v).replace(/^(\d{4})(\d{3})(\d{3})$/,"$1 $2 $3");
 const mcls=m=>({"Nóng":"hot","Ấm":"warm","Lạnh":"cold"}[m]||"");
@@ -127,9 +133,9 @@ async function aLoad(silent){
  if(!TK||aBusy)return;aBusy=true;if(!silent&&!aItems.length)$("al").innerHTML='<p class="sub">Đang tải khách…</p>';
  try{const j=await call({a:"list"});aItems=j.items;aInfo=j}catch(e){aBusy=false;if(e!=="auth"&&!silent)$("al").innerHTML='<p class="err">Không tải được, kiểm tra mạng rồi bấm Tải lại.</p>';return}
  aBusy=false;
- $("asub").textContent={vong:"Khách mới chia lần lượt "+aInfo.vong.join(" → ")+". Quá "+aInfo.phut+" phút chưa gọi thì khách mở cho cả team nhận.",nhan:"Khách mới ở mục Khách chung, ai bấm Nhận trước thì người đó chăm.",giao:"Anh Hoàng giao khách cho từng người."}[aInfo.mode]||"";
+ $("asub").textContent={vong:"Khách mới chia lần lượt "+aInfo.vong.join(" → ")+". Quá "+aInfo.phut+" phút chưa gọi thì khách chuyển sang người kế tiếp.",nhan:"Khách mới ở mục Khách chung, ai bấm Nhận trước thì người đó chăm.",giao:"Anh Hoàng giao khách cho từng người."}[aInfo.mode]||"";
  $("adm").innerHTML=aInfo.admin?`<button class="btn" id="csv">Tải CSV</button>${aInfo.sheet?`<a class="btn" style="text-decoration:none" href="${esc(aInfo.sheet)}" target="_blank" rel="noopener">Mở Google Sheet</a>`:""}`:"";
- push();aRender();
+ push();aRender();pendCheck();
 }
 function aCard(x){
  const mine=x.sale===ME,pool=!x.sale,ad=aInfo.admin,open=aOpen===x.id,late=aLate(x);
@@ -139,6 +145,8 @@ function aCard(x){
  h+=`<span class="ld"><b style="font-size:14px">${esc(x.st)}</b>${x.sale?" · "+esc(x.sale):" · Khách chung"} · ${esc([x.loai,x.md].filter(Boolean).join(", "))}</span>`;
  if(x.hen&&act(x))h+=`<span class="ld ${aT(x.hen)<Date.now()?"red":"hen"}">Hẹn gọi lại: ${esc(x.hen)}</span>`;
  else if(late)h+=`<span class="ld red">Chưa gọi, giao lúc ${esc(x.giao)}</span>`;
+ const cg=[x.tv&&"Tư vấn: "+x.tv,x.zalo&&"Zalo: "+x.zalo,x.ngan&&"Ngân sách "+x.ngan,x.sl&&"gọi "+x.sl+" lần"].filter(Boolean);
+ if(cg.length)h+=`<span class="ld">${esc(cg.join(" · "))}</span>`;
  if(x.note)h+=`<span class="ld">📝 ${esc(x.note)}</span>`;
  h+=`<span class="ref">Vào ${esc(x.ngay)} · ${esc(x.nguon)}</span>`;
  const dst=[];
@@ -149,12 +157,16 @@ function aCard(x){
   if(x.ads)h+=`<p class="sec">Ghi chú từ Page</p><span class="ld">${esc(x.ads)}</span>`;
   if(mine||ad){
    const sts=AST.includes(x.st)?AST:[x.st,...AST];
-   h+=`<p class="sec">Tình trạng</p><div class="dst">${sts.map(s=>`<button type="button" data-ast="${esc(s)}" class="${s===x.st?"on":""}">${esc(s)}</button>`).join("")}</div>`;
-   h+=`<p class="sec">Mức độ · Mục đích</p><div class="dst">${AMUC.map(s=>`<button type="button" data-amuc="${s}" class="${s===x.muc?"on":""}">${s}</button>`).join("")}${AMD.map(s=>`<button type="button" data-amd="${s}" class="${s===x.md?"on":""}">${s}</button>`).join("")}</div>`;
-   h+=`<label>Hẹn gọi lại <input type="datetime-local" class="ahen" value="${esc((x.hen||"").replace(" ","T"))}"></label>`;
-   h+=`<input class="anote" placeholder="Ghi chú sau cuộc gọi" autocomplete="off" style="margin-top:8px">`;
+   h+=`<p class="sec">Ghi lại sau cuộc gọi</p><p class="sec">Tình trạng *</p><div class="dst">${chipRow("st",sts)}</div>`;
+   h+=`<p class="sec">Mức độ · Mục đích</p><div class="dst">${chipRow("muc",AMUC)}${chipRow("md",AMD)}</div>`;
+   h+=`<p class="sec">Quan tâm loại căn *</p><div class="dst">${chipRow("loai",ALOAI,1)}</div>`;
+   h+=`<p class="sec">Tư vấn đến đâu *</p><div class="dst">${chipRow("tv",ATV)}</div>`;
+   h+=`<p class="sec">Zalo *</p><div class="dst">${chipRow("zalo",AZALO)}</div>`;
+   h+=`<input class="angan" placeholder="Ngân sách (VD: 2 tỷ)" value="${esc(x.ngan||"")}" autocomplete="off" style="margin-top:8px">`;
+   h+=`<label>Hẹn gọi lại <input type="datetime-local" class="ahen" value="${esc((x.hen||"").replace(" ","T"))}"></label><span class="ref">Để nguyên thì app tự nhắc theo tình trạng: không nghe máy nhắc sau 3 tiếng, đang chăm nhắc sáng hôm sau, khách lạnh nhắc sau 7 ngày.</span>`;
+   h+=`<input class="anote" placeholder="Ghi chú: khách nói gì, phản hồi ra sao" autocomplete="off" style="margin-top:8px">`;
    if(ad)h+=`<label>Giao cho <select class="ato"><option value="">Khách chung</option>${aInfo.staff.map(s=>`<option ${s===x.sale?"selected":""}>${esc(s)}</option>`).join("")}</select></label>`;
-   h+=`<div class="dst"><button class="on" data-asave="1">Lưu</button></div>`;
+   h+=`<p class="err aerr"></p><div class="dst"><button class="on" data-asave="1">Lưu sau cuộc gọi</button></div>`;
   }
  }
  return h+`</div>`;
@@ -182,23 +194,44 @@ document.addEventListener("click",async e=>{
  if(e.target.id==="arf"){aLoad();return}
  if(e.target.id==="csv"){csv();return}
  const c=e.target.closest("[data-aid]");if(!c)return;const x=aItems.find(i=>i.id===c.dataset.aid);if(!x)return;
- if(e.target.closest("[data-atog]")){aOpen=aOpen===x.id?"":x.id;aRender();return}
- for(const k of ["ast","amuc","amd"]){const t=e.target.closest(`[data-${k}]`);if(t){const on=!t.classList.contains("on");c.querySelectorAll(`[data-${k}]`).forEach(b=>b.classList.remove("on"));if(on||k==="ast")t.classList.add("on");c.dataset["v"+k]=on||k==="ast"?t.dataset[k]:"";return}}
+ if(e.target.closest("[data-atog]")){aOpen=aOpen===x.id?"":x.id;if(aOpen)edInit(x);aRender();return}
+ const ch=e.target.closest("[data-ach]");if(ch){const k=ch.dataset.ach,v=ch.dataset.v;
+  if(k==="loai"){aEd.loai=aEd.loai.includes(v)?aEd.loai.filter(i=>i!==v):[...aEd.loai,v];ch.classList.toggle("on",aEd.loai.includes(v));return}
+  aEd[k]=k!=="st"&&aEd[k]===v?"":v;c.querySelectorAll(`[data-ach="${k}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===aEd[k]));return}
  const b=e.target.closest("[data-aclaim],[data-asave]");if(!b)return;b.disabled=true;
  try{
-  if(b.dataset.aclaim){const j=await call({a:"claim",id:x.id});if(j.taken){toast(j.taken+" đã nhận khách này");aLoad();return}Object.assign(x,j.item);aF="toi";aOpen=x.id;toast("Đã nhận, gọi khách ngay nhé")}
+  if(b.dataset.aclaim){const j=await call({a:"claim",id:x.id});if(j.taken){toast(j.taken+" đã nhận khách này");aLoad();return}Object.assign(x,j.item);aF="toi";aOpen=x.id;edInit(x);toast("Đã nhận, gọi khách ngay nhé")}
   else{
-   const hv=c.querySelector(".ahen").value,q={a:"update",id:x.id,hen:hv?hv.replace("T"," "):""};
-   if(c.dataset.vast!==undefined)q.st=c.dataset.vast;if(c.dataset.vamuc!==undefined)q.muc=c.dataset.vamuc;if(c.dataset.vamd!==undefined)q.md=c.dataset.vamd;
-   const nt=c.querySelector(".anote").value.trim();if(nt)q.note=nt;
-   let j=await call(q);Object.assign(x,j.item);
-   const to=c.querySelector(".ato");if(to&&to.value!==(x.sale||"")){j=await call({a:"assign",id:x.id,to:to.value});Object.assign(x,j.item)}
-   aOpen="";toast("Đã lưu")}
- }catch(err){b.disabled=false;if(err!=="auth")toast(err==="not_mine"?"Khách này đã chuyển cho người khác":"Chưa lưu được, thử lại");return}
+   const hv=c.querySelector(".ahen").value.replace("T"," "),nt=c.querySelector(".anote").value.trim(),ng=c.querySelector(".angan").value.trim(),to=c.querySelector(".ato"),er=c.querySelector(".aerr");
+   const doi=JSON.stringify(aEd)!==aEd0||nt||ng!==(x.ngan||"")||hv!==(x.hen||""),giao=to&&to.value!==(x.sale||"");
+   if(doi||!giao){
+    const noi=!KHONG_NOI.includes(aEd.st)&&!XONG.includes(aEd.st);
+    const thieu=aEd.st==="Mới - Chưa gọi"?"Chọn tình trạng khách sau cuộc gọi.":noi&&!aEd.loai.length?"Chọn loại căn khách quan tâm (chưa hỏi được thì chọn Chưa rõ).":noi&&!aEd.tv?"Chọn tư vấn đến đâu.":noi&&!aEd.zalo?"Chọn tình trạng Zalo.":"";
+    if(thieu){er.textContent=thieu;b.disabled=false;return}
+    const q={a:"update",id:x.id,goi:"1",st:aEd.st,muc:aEd.muc,md:aEd.md,ngan:ng};
+    if(aEd.loai.length)q.loai=aEd.loai.join(", ");if(aEd.tv)q.tv=aEd.tv;if(aEd.zalo)q.zalo=aEd.zalo;
+    if(hv!==(x.hen||""))q.hen=hv;if(nt)q.note=nt;
+    const j=await call(q);Object.assign(x,j.item);pendDone(x.id)}
+   if(giao){const j=await call({a:"assign",id:x.id,to:to.value});Object.assign(x,j.item)}
+   aOpen="";toast(x.hen?"Đã lưu. App nhắc lại "+x.hen:"Đã lưu")}
+ }catch(err){b.disabled=false;if(err!=="auth"){const m={not_mine:"Khách này đã chuyển cho người khác",thieu_tt:"Chọn tình trạng khách sau cuộc gọi.",thieu_goi:"Điền đủ loại căn, tư vấn đến đâu và Zalo."}[err]||"Chưa lưu được, thử lại";const er=c.querySelector(".aerr");if(er)er.textContent=m;toast(m)}return}
  aRender();
 });
 $("as").addEventListener("input",aRender);
-function csv(){const k=["ngay","ten","sdt","loai","md","nguon","sale","st","muc","hen","note","ads"],h=["Ngày vào","Tên","SĐT","Loại căn","Mục đích","Nguồn","Sale","Tình trạng","Mức","Hẹn gọi lại","Ghi chú sale","Ghi chú Ads"];
+// Bấm gọi khách thì app ghi nhớ; quay lại app phải ghi tình trạng trước khi gọi khách khác.
+let pend=null;try{pend=JSON.parse(localStorage.getItem("ka_pend")||"null")}catch(e){}
+if(pend&&Date.now()-pend.t>12*36e5)pend=null;
+function pendSave(){try{pend?localStorage.setItem("ka_pend",JSON.stringify(pend)):localStorage.removeItem("ka_pend")}catch(e){}}
+function pendDone(id){if(pend&&pend.id===id){pend=null;pendSave()}$("pend").hidden=true}
+document.addEventListener("click",e=>{const t=e.target.closest("a.tel");if(!t)return;const c=t.closest("[data-aid]");if(!c)return;
+ if(pend&&pend.id!==c.dataset.aid&&aItems.some(i=>i.id===pend.id)){e.preventDefault();toast("Ghi lại cuộc gọi với "+pend.ten+" trước đã");pendCheck();return}
+ const x=aItems.find(i=>i.id===c.dataset.aid);pend={id:c.dataset.aid,ten:(x&&x.ten)||"khách",t:Date.now()};pendSave()},true);
+function pendCheck(){
+ if(!pend)return;const x=aItems.find(i=>i.id===pend.id);
+ if(!x||(x.cn&&aT(x.cn)>=pend.t-6e4&&x.st!=="Mới - Chưa gọi")){pendDone(pend&&pend.id);return}
+ $("pend").hidden=false;$("pend").innerHTML=`<span>📞 Bạn vừa gọi <b>${esc(pend.ten)}</b>. Ghi lại tình trạng khách trước khi gọi khách khác.</span>`;
+ if(aOpen!==x.id){aF=x.sale===ME?"toi":"all";aOpen=x.id;edInit(x);aRender();const el=[...document.querySelectorAll("[data-aid]")].find(n=>n.dataset.aid===x.id);if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}}
+function csv(){const k=["ngay","ten","sdt","loai","md","nguon","sale","st","muc","tv","zalo","ngan","sl","hen","note","ads"],h=["Ngày vào","Tên","SĐT","Loại căn","Mục đích","Nguồn","Sale","Tình trạng","Mức","Tư vấn đến","Zalo","Ngân sách","Số cuộc gọi","Hẹn gọi lại","Ghi chú sale","Ghi chú Ads"];
  const s="﻿"+[h,...aItems.map(x=>k.map(i=>x[i]))].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download="khach-ads-"+new Date().toISOString().slice(0,10)+".csv";a.click()}
 // Thêm khách tay
