@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Khách Ads Prima Bay</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Khách Ads">
+<meta name="theme-color" content="#164447">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* App Khách Ads: chỉ team chạy quảng cáo. Không có dữ liệu khách nào trong file này; mọi dữ liệu lấy từ Google Sheet sau khi đăng nhập SĐT + PIN.
+   Nền sáng, một cột, tối đa 760px, mobile không tràn ngang. */
+:root{color-scheme:light;--bg:#fff;--ink:#1d2127;--mut:#5d6570;--line:#e4e6ea;--card:#f6f6ee;--acc:#164447;--onacc:#fff;--coral:#e5765b;--accs:#eef5f4;--warn:#fdf1cf;--warni:#7a5a00;--cus:#fcece6;--cusi:#a8452c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,14px) 90px}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 6px}
+h1{font-size:24px;line-height:1.15;margin:0}
+h2{font-size:20px;margin:0 0 8px}
+.sub{color:var(--mut);font-size:14px;margin:0}
+.who{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:12px;padding:6px 6px 6px 12px;margin:10px 0;font-size:14px}.who[hidden]{display:none}
+.who button,.sm{min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13px inherit;font-family:inherit;cursor:pointer}
+.bell{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--accs);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}.bell[hidden]{display:none}
+.btn{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px inherit;font-family:inherit;cursor:pointer}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.btn:disabled{opacity:.5}
+.wide{width:100%;margin-top:10px;min-height:50px;font-size:16px;font-weight:600}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px inherit;font-family:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.kp{background:var(--card);border-radius:10px;padding:8px}.kp span{display:block;font-size:11.5px;color:var(--mut);line-height:1.25}.kp b{font-size:20px}
+.pill{display:flex;gap:6px;flex-wrap:wrap}
+.pill button{min-height:38px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}
+.pill button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.leads{display:grid;gap:8px}.lead{display:block;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:15px;line-height:1.45}
+.lead.late{border-color:var(--coral)}.lead b{font-size:16px}
+.ld{display:block;color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}.ld.hen{color:var(--acc);font-weight:600}.ld.red{color:var(--coral);font-weight:600}
+.ref{font-size:13px;color:var(--mut)}
+.tel{font-weight:700;color:var(--acc);text-decoration:none;font-size:17px;white-space:nowrap}
+.za{font-size:13px;color:var(--acc);margin-left:6px}
+.tag{float:right;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;margin-left:8px}.tag.hot{background:var(--coral);color:#fff}.tag.warm{background:var(--warn);color:var(--warni)}.tag.cold{background:var(--cus);color:var(--cusi)}
+.dst{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dst button{min-height:38px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 13.5px inherit;font-family:inherit;cursor:pointer}
+.dst button.on{border-color:var(--acc);background:var(--acc);color:var(--onacc)}.dst button.go{border-color:var(--acc);color:var(--acc);font-weight:700}
+.sec{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 2px;text-transform:uppercase;letter-spacing:.03em}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-bottom:12px}th,td{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.gate{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;align-items:center;justify-content:center;padding:20px}.gate.on{display:flex}.gbox{width:100%;max-width:380px}
+.err{color:var(--coral);font-weight:600;min-height:1.2em;font-size:14px}
+.ov{position:fixed;inset:0;background:rgb(0 0 0/.45);display:none;z-index:20;align-items:flex-end;justify-content:center}.ov.on{display:flex}
+.sh{background:var(--bg);width:100%;max-width:680px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px max(4vw,16px) calc(20px + env(safe-area-inset-bottom))}
+.fab{position:fixed;right:max(4vw,14px);bottom:calc(16px + env(safe-area-inset-bottom));z-index:10;border-radius:999px;min-height:52px;padding:0 20px;box-shadow:0 6px 18px rgb(0 0 0/.18)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90vw;text-align:center}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Khách Ads Prima Bay</h1>
+<p class="sub" id="asub">Khách từ quảng cáo, chia lần lượt cho team.</p>
+<div class="who" id="who" hidden><span>👤 <b id="whoName"></b></span><button type="button" id="logout">Đăng xuất</button></div>
+<div class="bell" id="bell" hidden><span id="bellTx">Bật thông báo để biết ngay khi có khách mới chia cho mình.</span><button class="sm" id="bellB">🔔 Bật thông báo</button></div>
+</header>
+<div class="kpi" id="ak"></div>
+<div class="pill" id="afl"></div>
+<input id="as" placeholder="Tìm tên, số, ghi chú" style="margin:8px 0" autocomplete="off">
+<div id="al" class="leads"></div>
+<p style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="arf">↻ Tải lại</button><span id="adm"></span></p>
+</div>
+<button class="btn p fab" id="addB" hidden>+ Thêm khách</button>
+
+<div class="gate" id="gate"><form class="gbox" id="gform">
+<h2>Khách Ads Prima Bay</h2><p class="sub">Chỉ dành cho team chạy quảng cáo. Nhập số điện thoại và mã PIN anh Hoàng gửi.</p>
+<label for="gph">Số điện thoại</label><input id="gph" inputmode="tel" autocomplete="tel" placeholder="VD: 0838 011 995">
+<label for="gpin">Mã PIN</label><input id="gpin" inputmode="numeric" type="password" autocomplete="current-password" placeholder="6 số">
+<p class="err" id="gerr"></p><button class="btn p wide" type="submit" id="gbtn">Vào app</button>
+</form></div>
+
+<div class="ov" id="ov"><form class="sh" id="addF">
+<h2>Thêm khách</h2>
+<label for="f_ten">Tên khách</label><input id="f_ten" autocomplete="off">
+<label for="f_sdt">Số điện thoại</label><input id="f_sdt" inputmode="tel" autocomplete="off">
+<label for="f_loai">Loại căn</label><select id="f_loai"><option>Chưa rõ</option><option>Studio / Studio+</option><option>2PN</option><option>3PN</option></select>
+<label for="f_md">Mục đích</label><select id="f_md"><option value="">Chưa rõ</option><option>Để ở</option><option>Đầu tư</option></select>
+<label for="f_nguon">Nguồn</label><select id="f_nguon"><option>Messenger - Page Hạ Long</option><option>Facebook Lead Form - Hạ Long</option><option>Zalo</option><option>Bình luận quảng cáo</option><option>Khác</option></select>
+<label for="f_gc">Ghi chú</label><textarea id="f_gc" rows="2"></textarea>
+<div id="f_toW" hidden><label for="f_to">Giao cho</label><select id="f_to"></select></div>
+<p class="err" id="ferr"></p>
+<button class="btn p wide" type="submit">Lưu khách</button><button class="btn wide" type="button" id="fclose">Đóng</button>
+</form></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+// Điền link Ứng dụng web (kết thúc /exec) sau khi anh Hoàng triển khai Apps Script.
+const API="";
+const AST=["Mới - Chưa gọi","Đã gọi - Không nghe","Đã nhắn - Chờ trả lời","Đã gọi - Chờ trả lời","Đang tư vấn","Hẹn xem dự án","Boom - Không đến xem","Đã cọc","Đã mua","Khách từ chối","Sai số"];
+const XONG=["Đã cọc","Đã mua","Khách từ chối","Không tiềm năng","Sai số"];
+const AMUC=["Nóng","Ấm","Lạnh"],AMD=["Để ở","Đầu tư"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtP=v=>String(v).replace(/^(\d{4})(\d{3})(\d{3})$/,"$1 $2 $3");
+const mcls=m=>({"Nóng":"hot","Ấm":"warm","Lạnh":"cold"}[m]||"");
+const $=id=>document.getElementById(id);
+let tt0;function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(tt0);tt0=setTimeout(()=>t.classList.remove("on"),2600)}
+let TK="",ME="",MYP="",aItems=[],aInfo={},aF="toi",aOpen="",aBusy=false;
+try{TK=localStorage.getItem("ka_tk")||"";ME=localStorage.getItem("ka_me")||"";MYP=localStorage.getItem("ka_p")||""}catch(e){}
+async function call(q){
+ const r=await fetch(API,{method:"POST",body:JSON.stringify(q.a==="login"?q:{tk:TK,...q})});const j=await r.json();
+ if(!j.ok){if(j.err==="auth"){out(true);throw "auth"}throw j.err}return j}
+function out(hetHan){TK="";ME="";aItems=[];try{["ka_tk","ka_me","ka_p"].forEach(k=>localStorage.removeItem(k))}catch(e){}$("al").innerHTML="";$("ak").innerHTML="";$("afl").innerHTML="";$("who").hidden=true;$("addB").hidden=true;$("bell").hidden=true;$("gpin").value="";$("gerr").textContent=hetHan?"Phiên đăng nhập đã hết, anh/chị nhập lại PIN nhé.":"";$("gate").classList.add("on")}
+$("gform").addEventListener("submit",async e=>{e.preventDefault();
+ if(!API){$("gerr").textContent="App chưa được kết nối, liên hệ anh Hoàng.";return}
+ const b=$("gbtn");b.disabled=true;$("gerr").textContent="";
+ try{const j=await call({a:"login",sdt:$("gph").value,pin:$("gpin").value});TK=j.tk;ME=j.ten;MYP=j.sdt;
+  try{localStorage.setItem("ka_tk",TK);localStorage.setItem("ka_me",ME);localStorage.setItem("ka_p",MYP)}catch(e){}
+  $("gate").classList.remove("on");start()}
+ catch(err){$("gerr").textContent=err==="khoa"?"Sai PIN nhiều lần, thử lại sau 15 phút.":"Số điện thoại hoặc mã PIN chưa đúng."}
+ b.disabled=false});
+$("logout").onclick=async()=>{try{await call({a:"logout"})}catch(e){}out()};
+function start(){$("whoName").textContent=ME;$("who").hidden=false;$("addB").hidden=false;aLoad()}
+const aT=s=>s?new Date(String(s).replace(" ","T")+":00+07:00").getTime():0;
+const act=x=>!XONG.includes(x.st);
+const aLate=x=>act(x)&&((x.hen&&aT(x.hen)<Date.now())||(x.st==="Mới - Chưa gọi"&&x.sale&&x.giao&&aT(x.giao)<Date.now()-(aInfo.phut||30)*6e4));
+async function aLoad(silent){
+ if(!TK||aBusy)return;aBusy=true;if(!silent&&!aItems.length)$("al").innerHTML='<p class="sub">Đang tải khách…</p>';
+ try{const j=await call({a:"list"});aItems=j.items;aInfo=j}catch(e){aBusy=false;if(e!=="auth"&&!silent)$("al").innerHTML='<p class="err">Không tải được, kiểm tra mạng rồi bấm Tải lại.</p>';return}
+ aBusy=false;
+ $("asub").textContent={vong:"Khách mới chia lần lượt "+aInfo.vong.join(" → ")+". Quá "+aInfo.phut+" phút chưa gọi thì khách mở cho cả team nhận.",nhan:"Khách mới ở mục Khách chung, ai bấm Nhận trước thì người đó chăm.",giao:"Anh Hoàng giao khách cho từng người."}[aInfo.mode]||"";
+ $("adm").innerHTML=aInfo.admin?`<button class="btn" id="csv">Tải CSV</button>${aInfo.sheet?`<a class="btn" style="text-decoration:none" href="${esc(aInfo.sheet)}" target="_blank" rel="noopener">Mở Google Sheet</a>`:""}`:"";
+ push();aRender();
+}
+function aCard(x){
+ const mine=x.sale===ME,pool=!x.sale,ad=aInfo.admin,open=aOpen===x.id,late=aLate(x);
+ let h=`<div class="lead${late?" late":""}" data-aid="${esc(x.id)}">${x.muc?`<span class="tag ${mcls(x.muc)}">${esc(x.muc)}</span>`:""}<b>${esc(x.ten||"Khách")}</b> `;
+ if(x.sdt&&(mine||ad))h+=`<a class="tel" href="tel:${esc(x.sdt)}">📞 ${esc(fmtP(x.sdt))}</a><a class="za" href="https://zalo.me/${esc(x.sdt)}" target="_blank" rel="noopener">Zalo</a>`;
+ else if(x.sdt)h+=`<span class="ref">${esc(x.sdt)} · nhận khách để xem số</span>`;else h+=`<span class="ref">chưa có SĐT</span>`;
+ h+=`<span class="ld"><b style="font-size:14px">${esc(x.st)}</b>${x.sale?" · "+esc(x.sale):" · Khách chung"} · ${esc([x.loai,x.md].filter(Boolean).join(", "))}</span>`;
+ if(x.hen&&act(x))h+=`<span class="ld ${aT(x.hen)<Date.now()?"red":"hen"}">Hẹn gọi lại: ${esc(x.hen)}</span>`;
+ else if(late)h+=`<span class="ld red">Chưa gọi, giao lúc ${esc(x.giao)}</span>`;
+ if(x.note)h+=`<span class="ld">📝 ${esc(x.note)}</span>`;
+ h+=`<span class="ref">Vào ${esc(x.ngay)} · ${esc(x.nguon)}</span>`;
+ const dst=[];
+ if(pool&&aInfo.mode!=="giao"&&x.sdt)dst.push(`<button class="go" data-aclaim="1">✋ Nhận khách này</button>`);
+ dst.push(`<button data-atog="1">${open?"Đóng":(mine||ad)?"Cập nhật":"Xem ghi chú Ads"}</button>`);
+ h+=`<div class="dst">${dst.join("")}</div>`;
+ if(open){
+  if(x.ads)h+=`<p class="sec">Ghi chú từ Page</p><span class="ld">${esc(x.ads)}</span>`;
+  if(mine||ad){
+   const sts=AST.includes(x.st)?AST:[x.st,...AST];
+   h+=`<p class="sec">Tình trạng</p><div class="dst">${sts.map(s=>`<button type="button" data-ast="${esc(s)}" class="${s===x.st?"on":""}">${esc(s)}</button>`).join("")}</div>`;
+   h+=`<p class="sec">Mức độ · Mục đích</p><div class="dst">${AMUC.map(s=>`<button type="button" data-amuc="${s}" class="${s===x.muc?"on":""}">${s}</button>`).join("")}${AMD.map(s=>`<button type="button" data-amd="${s}" class="${s===x.md?"on":""}">${s}</button>`).join("")}</div>`;
+   h+=`<label>Hẹn gọi lại <input type="datetime-local" class="ahen" value="${esc((x.hen||"").replace(" ","T"))}"></label>`;
+   h+=`<input class="anote" placeholder="Ghi chú sau cuộc gọi" autocomplete="off" style="margin-top:8px">`;
+   if(ad)h+=`<label>Giao cho <select class="ato"><option value="">Khách chung</option>${aInfo.staff.map(s=>`<option ${s===x.sale?"selected":""}>${esc(s)}</option>`).join("")}</select></label>`;
+   h+=`<div class="dst"><button class="on" data-asave="1">Lưu</button></div>`;
+  }
+ }
+ return h+`</div>`;
+}
+function tk(arr){return Object.entries(arr.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})).sort((a,b)=>b[1]-a[1])}
+function aRender(){
+ const ad=aInfo.admin,me=aItems.filter(x=>x.sale===ME),pool=aItems.filter(x=>!x.sale&&x.sdt),hot=(ad?aItems:me).filter(x=>x.muc==="Nóng"&&act(x));
+ $("ak").innerHTML=(ad?[["Tổng khách",aItems.length],["Chưa gọi",aItems.filter(x=>x.st==="Mới - Chưa gọi").length],["Quá hẹn",aItems.filter(aLate).length],["Khách chung",pool.length]]:[["Đang chăm",me.filter(act).length],["Chưa gọi",me.filter(x=>x.st==="Mới - Chưa gọi").length],["Quá hẹn",me.filter(aLate).length],["Có thể nhận",aInfo.mode==="giao"?0:pool.length]]).map(k=>`<div class="kp"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
+ const fl=[["toi","Của tôi ("+me.length+")"],...(aInfo.mode!=="giao"||ad?[["chung","Khách chung ("+pool.length+")"]]:[]),["nong","Nóng ("+hot.length+")"],["tre","Quá hẹn"],...(ad?[["all","Tất cả"],["team","Theo sale"],["th","Tổng hợp"]]:[])];
+ $("afl").innerHTML=fl.map(f=>`<button class="${f[0]===aF?"on":""}" data-af="${f[0]}">${f[1]}</button>`).join("");
+ const L=$("al");
+ if(aF==="team"){
+  L.innerHTML=aInfo.staff.map(s=>{const a=aItems.filter(x=>x.sale===s);return `<div class="lead"><b>${esc(s)}</b>${aInfo.vong.includes(s)?` <span class="ref">vòng ${aInfo.vong.indexOf(s)+1}</span>`:""}<span class="ld">Đang chăm ${a.filter(act).length} · chưa gọi ${a.filter(x=>x.st==="Mới - Chưa gọi").length} · quá hẹn ${a.filter(aLate).length} · hẹn xem ${a.filter(x=>/Hẹn xem/.test(x.st)).length} · cọc/mua ${a.filter(x=>/Đã cọc|Đã mua/.test(x.st)).length}</span></div>`}).join("");return}
+ if(aF==="th"){
+  const tb=(t,r)=>`<p class="sec">${t}</p><table>${r.map(x=>`<tr><td>${esc(x[0]||"(trống)")}</td><td class="n">${x[1]}</td></tr>`).join("")}</table>`;
+  L.innerHTML=tb("Theo tình trạng",tk(aItems.map(x=>x.st)))+tb("Theo loại căn",tk(aItems.map(x=>x.loai)))+tb("Theo nguồn",tk(aItems.map(x=>x.nguon)))+tb("Theo sale",tk(aItems.map(x=>x.sale||"Khách chung")));return}
+ const q=($("as").value||"").toLowerCase();
+ let a=aF==="toi"?me:aF==="chung"?pool:aF==="nong"?hot:aF==="tre"?(ad?aItems:me).filter(aLate):aItems;
+ a=a.filter(x=>!q||[x.ten,x.sdt,x.note,x.ads].join(" ").toLowerCase().includes(q))
+  .sort((x,y)=>(act(y)-act(x))||((y.muc==="Nóng")-(x.muc==="Nóng"))||(aLate(y)-aLate(x))||String(y.ngay).localeCompare(String(x.ngay)));
+ L.innerHTML=a.length?a.map(aCard).join(""):`<p class="sub">${aF==="chung"?"Chưa có khách chung nào.":"Chưa có khách nào ở mục này."}</p>`;
+}
+document.addEventListener("click",async e=>{
+ const f=e.target.closest("[data-af]");if(f){aF=f.dataset.af;aOpen="";aRender();return}
+ if(e.target.id==="arf"){aLoad();return}
+ if(e.target.id==="csv"){csv();return}
+ const c=e.target.closest("[data-aid]");if(!c)return;const x=aItems.find(i=>i.id===c.dataset.aid);if(!x)return;
+ if(e.target.closest("[data-atog]")){aOpen=aOpen===x.id?"":x.id;aRender();return}
+ for(const k of ["ast","amuc","amd"]){const t=e.target.closest(`[data-${k}]`);if(t){const on=!t.classList.contains("on");c.querySelectorAll(`[data-${k}]`).forEach(b=>b.classList.remove("on"));if(on||k==="ast")t.classList.add("on");c.dataset["v"+k]=on||k==="ast"?t.dataset[k]:"";return}}
+ const b=e.target.closest("[data-aclaim],[data-asave]");if(!b)return;b.disabled=true;
+ try{
+  if(b.dataset.aclaim){const j=await call({a:"claim",id:x.id});if(j.taken){toast(j.taken+" đã nhận khách này");aLoad();return}Object.assign(x,j.item);aF="toi";aOpen=x.id;toast("Đã nhận, gọi khách ngay nhé")}
+  else{
+   const hv=c.querySelector(".ahen").value,q={a:"update",id:x.id,hen:hv?hv.replace("T"," "):""};
+   if(c.dataset.vast!==undefined)q.st=c.dataset.vast;if(c.dataset.vamuc!==undefined)q.muc=c.dataset.vamuc;if(c.dataset.vamd!==undefined)q.md=c.dataset.vamd;
+   const nt=c.querySelector(".anote").value.trim();if(nt)q.note=nt;
+   let j=await call(q);Object.assign(x,j.item);
+   const to=c.querySelector(".ato");if(to&&to.value!==(x.sale||"")){j=await call({a:"assign",id:x.id,to:to.value});Object.assign(x,j.item)}
+   aOpen="";toast("Đã lưu")}
+ }catch(err){b.disabled=false;if(err!=="auth")toast(err==="not_mine"?"Khách này đã chuyển cho người khác":"Chưa lưu được, thử lại");return}
+ aRender();
+});
+$("as").addEventListener("input",aRender);
+function csv(){const k=["ngay","ten","sdt","loai","md","nguon","sale","st","muc","hen","note","ads"],h=["Ngày vào","Tên","SĐT","Loại căn","Mục đích","Nguồn","Sale","Tình trạng","Mức","Hẹn gọi lại","Ghi chú sale","Ghi chú Ads"];
+ const s="﻿"+[h,...aItems.map(x=>k.map(i=>x[i]))].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download="khach-ads-"+new Date().toISOString().slice(0,10)+".csv";a.click()}
+// Thêm khách tay
+$("addB").onclick=()=>{$("addF").reset();$("ferr").textContent="";$("f_toW").hidden=!aInfo.admin;
+ if(aInfo.admin)$("f_to").innerHTML=`<option value="_vong">Chia theo vòng</option><option value="">Khách chung</option>${aInfo.staff.map(s=>`<option ${s===ME?"selected":""}>${esc(s)}</option>`).join("")}`;
+ $("ov").classList.add("on");$("f_ten").focus()};
+$("fclose").onclick=()=>$("ov").classList.remove("on");
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")$("ov").classList.remove("on")});
+$("addF").addEventListener("submit",async e=>{e.preventDefault();const q={a:"them",ten:$("f_ten").value.trim(),sdt:$("f_sdt").value.trim(),loai:$("f_loai").value,md:$("f_md").value,nguon:$("f_nguon").value,ghichu:$("f_gc").value.trim()};
+ if(aInfo.admin)q.to=$("f_to").value;if(!q.ten&&!q.sdt){$("ferr").textContent="Nhập ít nhất tên hoặc số điện thoại.";return}
+ try{const j=await call(q);if(j.dup){$("ferr").textContent="Số này đã có trong app ("+j.dup+").";return}$("ov").classList.remove("on");toast("Đã thêm khách");aF=j.item.sale===ME?"toi":aInfo.admin?"all":"toi";aLoad()}catch(err){if(err!=="auth")$("ferr").textContent="Chưa lưu được, thử lại."}});
+// Thông báo điện thoại (OneSignal, miễn phí). iPhone cần iOS 16.4+ và mở app từ màn hình chính.
+let osOn=false;
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
+function push(){
+ if(!aInfo.os){$("bell").hidden=true;return}
+ if(isIOS&&!standalone){$("bell").hidden=false;$("bellTx").textContent="Để nhận thông báo trên iPhone: bấm nút Chia sẻ của Safari, chọn Thêm vào MH chính, rồi mở app từ biểu tượng Khách Ads.";$("bellB").hidden=true;return}
+ if(!("Notification" in window)){$("bell").hidden=true;return}
+ if(!osOn){osOn=true;window.OneSignalDeferred=window.OneSignalDeferred||[];const s=document.createElement("script");s.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";s.defer=true;document.head.appendChild(s);
+  OneSignalDeferred.push(async OS=>{await OS.init({appId:aInfo.os,serviceWorkerPath:"kichban-primabay/khach-ads/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/kichban-primabay/khach-ads/"}});await OS.login(MYP);bellUI()})}
+ bellUI();
+}
+function bellUI(){const g=Notification.permission==="granted";$("bell").hidden=g;$("bellB").hidden=false;$("bellTx").textContent=Notification.permission==="denied"?"Thông báo đang bị tắt. Vào Cài đặt điện thoại > Thông báo > Khách Ads để bật lại.":"Bật thông báo để biết ngay khi có khách mới chia cho mình."}
+$("bellB").onclick=()=>{(window.OneSignalDeferred=window.OneSignalDeferred||[]).push(async OS=>{await OS.Notifications.requestPermission();bellUI()})};
+addEventListener("visibilitychange",()=>{if(!document.hidden&&TK)aLoad(true)});
+setInterval(()=>{if(TK&&!aOpen&&!document.hidden&&!$("ov").classList.contains("on"))aLoad(true)},60000);
+if(TK&&ME)start();else $("gate").classList.add("on");
+</script>
+</body>
+</html>
