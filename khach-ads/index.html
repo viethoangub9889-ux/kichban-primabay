@@ -35,7 +35,8 @@ input,select,textarea{width:100%;font:16px inherit;font-family:inherit;padding:1
 .kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}.kp{background:var(--card);border-radius:10px;padding:8px}.kp span{display:block;font-size:11.5px;color:var(--mut);line-height:1.25}.kp b{font-size:20px}
 .pill{display:flex;gap:6px;flex-wrap:wrap}
 .pill button{min-height:38px;padding:5px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px inherit;font-family:inherit;cursor:pointer}
-.pill button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.pill button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.pill button.red{border-color:var(--coral);color:var(--cusi);font-weight:700}.pill button.red.on{background:var(--coral);color:#fff}
+.nobar{background:var(--cus);color:var(--cusi);border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.4}.nobar button{margin-top:6px;display:block;border:0;background:var(--coral);color:#fff;font-weight:700;border-radius:999px;padding:8px 14px;font-size:14px}.red{color:var(--cusi);font-weight:700}
 .leads{display:grid;gap:8px}.lead{display:block;width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:11px 12px;font-size:15px;line-height:1.45}
 .lead.late{border-color:var(--coral)}.lead b{font-size:16px}
 .ld{display:block;color:var(--mut);font-size:14px;margin-top:3px;overflow-wrap:anywhere}.ld.hen{color:var(--acc);font-weight:600}.ld.red{color:var(--coral);font-weight:600}
@@ -129,6 +130,7 @@ function start(){$("whoName").textContent=ME;$("who").hidden=false;$("addB").hid
 const aT=s=>s?new Date(String(s).replace(" ","T")+":00+07:00").getTime():0;
 const act=x=>!XONG.includes(x.st);
 const thang=x=>String(x.ngay||"").slice(0,7),THANG=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,7),moi=x=>thang(x)>=THANG();
+const noGhi=x=>act(x)&&!!x.sale&&((x.st==="Mới - Chưa gọi"&&!!x.giao&&aT(x.giao)<Date.now()-(aInfo.phut||30)*6e4)||(!!x.hen&&x.hen>="2026-12-15"&&aT(x.hen)<Date.now()-864e5));
 const aLate=x=>act(x)&&((x.hen&&aT(x.hen)<Date.now())||(x.st==="Mới - Chưa gọi"&&x.sale&&x.giao&&aT(x.giao)<Date.now()-(aInfo.phut||30)*6e4));
 async function aLoad(silent){
  if(!TK||aBusy)return;aBusy=true;if(!silent&&!aItems.length)$("al").innerHTML='<p class="sub">Đang tải khách…</p>';
@@ -174,21 +176,22 @@ function aCard(x){
 }
 function tk(arr){return Object.entries(arr.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})).sort((a,b)=>b[1]-a[1])}
 function aRender(){
- const ad=aInfo.admin,me=aItems.filter(x=>x.sale===ME),meN=me.filter(moi),meC=me.filter(x=>!moi(x)),pool=aItems.filter(x=>!x.sale&&x.sdt),hot=(ad?aItems:me).filter(x=>x.muc==="Nóng"&&act(x));
+ const ad=aInfo.admin,me=aItems.filter(x=>x.sale===ME),meN=me.filter(moi),meC=me.filter(x=>!moi(x)),meNo=me.filter(noGhi),pool=aItems.filter(x=>!x.sale&&x.sdt),hot=(ad?aItems:me).filter(x=>x.muc==="Nóng"&&act(x));
  $("ak").innerHTML=(ad?[["Tổng khách",aItems.length],["Chưa gọi",aItems.filter(x=>x.st==="Mới - Chưa gọi").length],["Quá hẹn",aItems.filter(aLate).length],["Khách chung",pool.length]]:[["Nhận tháng này",((aInfo.dem||{})[ME]||{}).thang||0],["Đang chăm",me.filter(act).length],["Chưa gọi",me.filter(x=>x.st==="Mới - Chưa gọi").length],["Quá hẹn",me.filter(aLate).length]]).map(k=>`<div class="kp"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
- const fl=[["toi","Của tôi ("+meN.length+")"],["cu","Chăm lại khách cũ ("+meC.length+")"],...(aInfo.mode!=="giao"||ad?[["chung","Khách chung ("+pool.length+")"]]:[]),["nong","Nóng ("+hot.length+")"],["tre","Quá hẹn"],...(ad?[["all","Tất cả"],["team","Theo sale"],["th","Tổng hợp"]]:[])];
- $("afl").innerHTML=fl.map(f=>`<button class="${f[0]===aF?"on":""}" data-af="${f[0]}">${f[1]}</button>`).join("");
+ const fl=[["toi","Của tôi ("+meN.length+")"],...(meNo.length?[["no","Chưa ghi ("+meNo.length+")","red"]]:[]),["cu","Chăm lại khách cũ ("+meC.length+")"],...(aInfo.mode!=="giao"||ad?[["chung","Khách chung ("+pool.length+")"]]:[]),["nong","Nóng ("+hot.length+")"],["tre","Quá hẹn"],...(ad?[["all","Tất cả"],["team","Theo sale"],["th","Tổng hợp"]]:[])];
+ $("afl").innerHTML=fl.map(f=>`<button class="${f[0]===aF?"on":""} ${f[2]||""}" data-af="${f[0]}">${f[1]}</button>`).join("");
  const L=$("al");
  if(aF==="team"){
-  L.innerHTML=aInfo.staff.map(s=>{const a=aItems.filter(x=>x.sale===s);return `<div class="lead"><b>${esc(s)}</b>${aInfo.vong.includes(s)?` <span class="ref">vòng ${aInfo.vong.indexOf(s)+1}</span>`:""}<span class="ld">Tháng này ${((aInfo.dem||{})[s]||{}).thang||0} · đang chăm ${a.filter(act).length} · chưa gọi ${a.filter(x=>x.st==="Mới - Chưa gọi").length} · quá hẹn ${a.filter(aLate).length} · hẹn xem ${a.filter(x=>/Hẹn xem/.test(x.st)).length} · cọc/mua ${a.filter(x=>/Đã cọc|Đã mua/.test(x.st)).length}</span></div>`}).join("");return}
+  L.innerHTML=aInfo.staff.map(s=>{const a=aItems.filter(x=>x.sale===s);return `<div class="lead"><b>${esc(s)}</b>${aInfo.vong.includes(s)?` <span class="ref">vòng ${aInfo.vong.indexOf(s)+1}</span>`:""}<span class="ld">Tháng này ${((aInfo.dem||{})[s]||{}).thang||0} · đang chăm ${a.filter(act).length} · chưa gọi ${a.filter(x=>x.st==="Mới - Chưa gọi").length} · <span class="${a.filter(noGhi).length?"red":""}">chưa ghi ${a.filter(noGhi).length}</span> · quá hẹn ${a.filter(aLate).length} · hẹn xem ${a.filter(x=>/Hẹn xem/.test(x.st)).length} · cọc/mua ${a.filter(x=>/Đã cọc|Đã mua/.test(x.st)).length}</span></div>`}).join("");return}
  if(aF==="th"){
   const tb=(t,r)=>`<p class="sec">${t}</p><table>${r.map(x=>`<tr><td>${esc(x[0]||"(trống)")}</td><td class="n">${x[1]}</td></tr>`).join("")}</table>`;
   L.innerHTML=tb("Theo tình trạng",tk(aItems.map(x=>x.st)))+tb("Theo loại căn",tk(aItems.map(x=>x.loai)))+tb("Theo nguồn",tk(aItems.map(x=>x.nguon)))+tb("Theo sale",tk(aItems.map(x=>x.sale||"Khách chung")));return}
  const q=($("as").value||"").toLowerCase();
- let a=aF==="toi"?meN:aF==="cu"?meC:aF==="chung"?pool:aF==="nong"?hot:aF==="tre"?(ad?aItems:me).filter(aLate):aItems;
+ let a=aF==="toi"?meN:aF==="cu"?meC:aF==="no"?meNo:aF==="chung"?pool:aF==="nong"?hot:aF==="tre"?(ad?aItems:me).filter(aLate):aItems;
  a=a.filter(x=>!q||[x.ten,x.sdt,x.note,x.ads].join(" ").toLowerCase().includes(q))
   .sort((x,y)=>thang(y).localeCompare(thang(x))||(act(y)-act(x))||((y.muc==="Nóng")-(x.muc==="Nóng"))||(aLate(y)-aLate(x))||String(y.ngay).localeCompare(String(x.ngay)));
- L.innerHTML=a.length?a.map(aCard).join(""):`<p class="sub">${aF==="chung"?"Chưa có khách chung nào.":aF==="cu"?"Không có khách cũ cần chăm lại.":aF==="toi"?"Tháng này anh/chị chưa có khách mới.":"Chưa có khách nào ở mục này."}</p>`;
+ const bar=meNo.length&&aF!=="no"?`<div class="nobar">Anh/chị còn <b>${meNo.length} khách chưa ghi tình trạng</b>. Gọi trên Page cũng phải ghi lại ở đây; khách chia vòng quá ${aInfo.phut||30} phút chưa ghi sẽ chuyển cho người kế tiếp.<button data-af="no">Ghi ngay</button></div>`:"";
+ L.innerHTML=bar+(a.length?a.map(aCard).join(""):`<p class="sub">${aF==="chung"?"Chưa có khách chung nào.":aF==="no"?"Đã ghi hết, không còn khách nào chưa ghi.":aF==="cu"?"Không có khách cũ cần chăm lại.":aF==="toi"?"Tháng này anh/chị chưa có khách mới.":"Chưa có khách nào ở mục này."}</p>`);
 }
 document.addEventListener("click",async e=>{
  const f=e.target.closest("[data-af]");if(f){aF=f.dataset.af;aOpen="";aRender();return}
