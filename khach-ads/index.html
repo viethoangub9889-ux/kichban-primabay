@@ -128,6 +128,7 @@ $("logout").onclick=async()=>{try{const sb=pushOK?await curSub():null;if(sb)awai
 function start(){$("whoName").textContent=ME;$("who").hidden=false;$("addB").hidden=false;aLoad()}
 const aT=s=>s?new Date(String(s).replace(" ","T")+":00+07:00").getTime():0;
 const act=x=>!XONG.includes(x.st);
+const thang=x=>String(x.ngay||"").slice(0,7),THANG=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,7),moi=x=>thang(x)>=THANG();
 const aLate=x=>act(x)&&((x.hen&&aT(x.hen)<Date.now())||(x.st==="Mới - Chưa gọi"&&x.sale&&x.giao&&aT(x.giao)<Date.now()-(aInfo.phut||30)*6e4));
 async function aLoad(silent){
  if(!TK||aBusy)return;aBusy=true;if(!silent&&!aItems.length)$("al").innerHTML='<p class="sub">Đang tải khách…</p>';
@@ -173,9 +174,9 @@ function aCard(x){
 }
 function tk(arr){return Object.entries(arr.reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})).sort((a,b)=>b[1]-a[1])}
 function aRender(){
- const ad=aInfo.admin,me=aItems.filter(x=>x.sale===ME),pool=aItems.filter(x=>!x.sale&&x.sdt),hot=(ad?aItems:me).filter(x=>x.muc==="Nóng"&&act(x));
+ const ad=aInfo.admin,me=aItems.filter(x=>x.sale===ME),meN=me.filter(moi),meC=me.filter(x=>!moi(x)),pool=aItems.filter(x=>!x.sale&&x.sdt),hot=(ad?aItems:me).filter(x=>x.muc==="Nóng"&&act(x));
  $("ak").innerHTML=(ad?[["Tổng khách",aItems.length],["Chưa gọi",aItems.filter(x=>x.st==="Mới - Chưa gọi").length],["Quá hẹn",aItems.filter(aLate).length],["Khách chung",pool.length]]:[["Nhận tháng này",((aInfo.dem||{})[ME]||{}).thang||0],["Đang chăm",me.filter(act).length],["Chưa gọi",me.filter(x=>x.st==="Mới - Chưa gọi").length],["Quá hẹn",me.filter(aLate).length]]).map(k=>`<div class="kp"><span>${k[0]}</span><b>${k[1]}</b></div>`).join("");
- const fl=[["toi","Của tôi ("+me.length+")"],...(aInfo.mode!=="giao"||ad?[["chung","Khách chung ("+pool.length+")"]]:[]),["nong","Nóng ("+hot.length+")"],["tre","Quá hẹn"],...(ad?[["all","Tất cả"],["team","Theo sale"],["th","Tổng hợp"]]:[])];
+ const fl=[["toi","Của tôi ("+meN.length+")"],["cu","Chăm lại khách cũ ("+meC.length+")"],...(aInfo.mode!=="giao"||ad?[["chung","Khách chung ("+pool.length+")"]]:[]),["nong","Nóng ("+hot.length+")"],["tre","Quá hẹn"],...(ad?[["all","Tất cả"],["team","Theo sale"],["th","Tổng hợp"]]:[])];
  $("afl").innerHTML=fl.map(f=>`<button class="${f[0]===aF?"on":""}" data-af="${f[0]}">${f[1]}</button>`).join("");
  const L=$("al");
  if(aF==="team"){
@@ -184,10 +185,10 @@ function aRender(){
   const tb=(t,r)=>`<p class="sec">${t}</p><table>${r.map(x=>`<tr><td>${esc(x[0]||"(trống)")}</td><td class="n">${x[1]}</td></tr>`).join("")}</table>`;
   L.innerHTML=tb("Theo tình trạng",tk(aItems.map(x=>x.st)))+tb("Theo loại căn",tk(aItems.map(x=>x.loai)))+tb("Theo nguồn",tk(aItems.map(x=>x.nguon)))+tb("Theo sale",tk(aItems.map(x=>x.sale||"Khách chung")));return}
  const q=($("as").value||"").toLowerCase();
- let a=aF==="toi"?me:aF==="chung"?pool:aF==="nong"?hot:aF==="tre"?(ad?aItems:me).filter(aLate):aItems;
+ let a=aF==="toi"?meN:aF==="cu"?meC:aF==="chung"?pool:aF==="nong"?hot:aF==="tre"?(ad?aItems:me).filter(aLate):aItems;
  a=a.filter(x=>!q||[x.ten,x.sdt,x.note,x.ads].join(" ").toLowerCase().includes(q))
-  .sort((x,y)=>(act(y)-act(x))||((y.muc==="Nóng")-(x.muc==="Nóng"))||(aLate(y)-aLate(x))||String(y.ngay).localeCompare(String(x.ngay)));
- L.innerHTML=a.length?a.map(aCard).join(""):`<p class="sub">${aF==="chung"?"Chưa có khách chung nào.":"Chưa có khách nào ở mục này."}</p>`;
+  .sort((x,y)=>thang(y).localeCompare(thang(x))||(act(y)-act(x))||((y.muc==="Nóng")-(x.muc==="Nóng"))||(aLate(y)-aLate(x))||String(y.ngay).localeCompare(String(x.ngay)));
+ L.innerHTML=a.length?a.map(aCard).join(""):`<p class="sub">${aF==="chung"?"Chưa có khách chung nào.":aF==="cu"?"Không có khách cũ cần chăm lại.":aF==="toi"?"Tháng này anh/chị chưa có khách mới.":"Chưa có khách nào ở mục này."}</p>`;
 }
 document.addEventListener("click",async e=>{
  const f=e.target.closest("[data-af]");if(f){aF=f.dataset.af;aOpen="";aRender();return}
@@ -200,7 +201,7 @@ document.addEventListener("click",async e=>{
   aEd[k]=k!=="st"&&aEd[k]===v?"":v;c.querySelectorAll(`[data-ach="${k}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===aEd[k]));return}
  const b=e.target.closest("[data-aclaim],[data-asave]");if(!b)return;b.disabled=true;
  try{
-  if(b.dataset.aclaim){const j=await call({a:"claim",id:x.id});if(j.taken){toast(j.taken+" đã nhận khách này");aLoad();return}Object.assign(x,j.item);aF="toi";aOpen=x.id;edInit(x);toast("Đã nhận, gọi khách ngay nhé")}
+  if(b.dataset.aclaim){const j=await call({a:"claim",id:x.id});if(j.taken){toast(j.taken+" đã nhận khách này");aLoad();return}Object.assign(x,j.item);aF=moi(x)?"toi":"cu";aOpen=x.id;edInit(x);toast("Đã nhận, gọi khách ngay nhé")}
   else{
    const hv=c.querySelector(".ahen").value.replace("T"," "),nt=c.querySelector(".anote").value.trim(),ng=c.querySelector(".angan").value.trim(),to=c.querySelector(".ato"),er=c.querySelector(".aerr");
    const doi=JSON.stringify(aEd)!==aEd0||nt||ng!==(x.ngan||"")||hv!==(x.hen||""),giao=to&&to.value!==(x.sale||"");
@@ -230,7 +231,7 @@ function pendCheck(){
  if(!pend)return;const x=aItems.find(i=>i.id===pend.id);
  if(!x||(x.cn&&aT(x.cn)>=pend.t-6e4&&x.st!=="Mới - Chưa gọi")){pendDone(pend&&pend.id);return}
  $("pend").hidden=false;$("pend").innerHTML=`<span>📞 Bạn vừa gọi <b>${esc(pend.ten)}</b>. Ghi lại tình trạng khách trước khi gọi khách khác.</span>`;
- if(aOpen!==x.id){aF=x.sale===ME?"toi":"all";aOpen=x.id;edInit(x);aRender();const el=[...document.querySelectorAll("[data-aid]")].find(n=>n.dataset.aid===x.id);if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}}
+ if(aOpen!==x.id){aF=x.sale===ME?(moi(x)?"toi":"cu"):"all";aOpen=x.id;edInit(x);aRender();const el=[...document.querySelectorAll("[data-aid]")].find(n=>n.dataset.aid===x.id);if(el&&el.scrollIntoView)el.scrollIntoView({block:"start"})}}
 function csv(){const k=["ngay","ten","sdt","loai","md","nguon","sale","st","muc","tv","zalo","ngan","sl","hen","note","ads"],h=["Ngày vào","Tên","SĐT","Loại căn","Mục đích","Nguồn","Sale","Tình trạng","Mức","Tư vấn đến","Zalo","Ngân sách","Số cuộc gọi","Hẹn gọi lại","Ghi chú sale","Ghi chú Ads"];
  const s="﻿"+[h,...aItems.map(x=>k.map(i=>x[i]))].map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([s],{type:"text/csv"}));a.download="khach-ads-"+new Date().toISOString().slice(0,10)+".csv";a.click()}
