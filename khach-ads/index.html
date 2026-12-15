@@ -124,7 +124,7 @@ $("gform").addEventListener("submit",async e=>{e.preventDefault();
   $("gate").classList.remove("on");start()}
  catch(err){$("gerr").textContent=err==="khoa"?"Sai PIN nhiều lần, thử lại sau 15 phút.":"Số điện thoại hoặc mã PIN chưa đúng."}
  b.disabled=false});
-$("logout").onclick=async()=>{try{await call({a:"logout"})}catch(e){}out()};
+$("logout").onclick=async()=>{try{const sb=pushOK?await curSub():null;if(sb)await call({a:"unsub",ep:sb.endpoint});localStorage.removeItem("ka_sub")}catch(e){}try{await call({a:"logout"})}catch(e){}out()};
 function start(){$("whoName").textContent=ME;$("who").hidden=false;$("addB").hidden=false;aLoad()}
 const aT=s=>s?new Date(String(s).replace(" ","T")+":00+07:00").getTime():0;
 const act=x=>!XONG.includes(x.st);
@@ -243,19 +243,29 @@ $("ov").addEventListener("click",e=>{if(e.target.id==="ov")$("ov").classList.rem
 $("addF").addEventListener("submit",async e=>{e.preventDefault();const q={a:"them",ten:$("f_ten").value.trim(),sdt:$("f_sdt").value.trim(),loai:$("f_loai").value,md:$("f_md").value,nguon:$("f_nguon").value,ghichu:$("f_gc").value.trim()};
  if(aInfo.admin)q.to=$("f_to").value;if(!q.ten&&!q.sdt){$("ferr").textContent="Nhập ít nhất tên hoặc số điện thoại.";return}
  try{const j=await call(q);if(j.dup){$("ferr").textContent="Số này đã có trong app ("+j.dup+").";return}$("ov").classList.remove("on");toast("Đã thêm khách");aF=j.item.sale===ME?"toi":aInfo.admin?"all":"toi";aLoad()}catch(err){if(err!=="auth")$("ferr").textContent="Chưa lưu được, thử lại."}});
-// Thông báo điện thoại (OneSignal, miễn phí). iPhone cần iOS 16.4+ và mở app từ màn hình chính.
-let osOn=false;
-const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent),standalone=navigator.standalone||matchMedia("(display-mode: standalone)").matches;
-function push(){
- if(!aInfo.os){$("bell").hidden=true;return}
+// Thông báo điện thoại (Web Push chuẩn của Apple/Google, không qua bên thứ ba). iPhone cần iOS 16.4+ và mở app từ màn hình chính.
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+const pushOK="serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window;
+const b64k=s=>{const r=atob((s+"=".repeat((4-s.length%4)%4)).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+const swReg=()=>navigator.serviceWorker.register("sw.js?u="+encodeURIComponent(API));
+async function curSub(){try{const r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function subSave(s){const k=ME+"|"+s.endpoint;let old="";try{old=localStorage.getItem("ka_sub")||""}catch(e){}if(old===k)return true;
+ const j=await call({a:"sub",ep:s.endpoint});if(j&&j.ok){try{localStorage.setItem("ka_sub",k)}catch(e){}return true}return false}
+async function push(){
+ if(!aInfo.push||!pushOK&&!isIOS){$("bell").hidden=true;return}
  if(isIOS&&!standalone){$("bell").hidden=false;$("bellTx").textContent="Để nhận thông báo trên iPhone: bấm nút Chia sẻ của Safari, chọn Thêm vào MH chính, rồi mở app từ biểu tượng Khách Ads.";$("bellB").hidden=true;return}
- if(!("Notification" in window)){$("bell").hidden=true;return}
- if(!osOn){osOn=true;window.OneSignalDeferred=window.OneSignalDeferred||[];const s=document.createElement("script");s.src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js";s.defer=true;document.head.appendChild(s);
-  OneSignalDeferred.push(async OS=>{await OS.init({appId:aInfo.os,serviceWorkerPath:"kichban-primabay/khach-ads/OneSignalSDKWorker.js",serviceWorkerParam:{scope:"/kichban-primabay/khach-ads/"}});await OS.login(MYP);bellUI()})}
+ if(!pushOK){$("bell").hidden=false;$("bellTx").textContent="Máy này chưa nhận được thông báo. iPhone cần iOS 16.4 trở lên.";$("bellB").hidden=true;return}
+ if(Notification.permission==="granted"){swReg().catch(()=>{});const s=await curSub();if(s){$("bell").hidden=true;subSave(s).catch(()=>{});return}}
  bellUI();
 }
-function bellUI(){const g=Notification.permission==="granted";$("bell").hidden=g;$("bellB").hidden=false;$("bellTx").textContent=Notification.permission==="denied"?"Thông báo đang bị tắt. Vào Cài đặt điện thoại > Thông báo > Khách Ads để bật lại.":"Bật thông báo để biết ngay khi có khách mới chia cho mình."}
-$("bellB").onclick=()=>{(window.OneSignalDeferred=window.OneSignalDeferred||[]).push(async OS=>{await OS.Notifications.requestPermission();bellUI()})};
+function bellUI(){$("bell").hidden=false;$("bellB").hidden=Notification.permission==="denied";$("bellB").disabled=false;$("bellTx").textContent=Notification.permission==="denied"?"Thông báo đang bị tắt. Vào Cài đặt điện thoại > Thông báo > Khách Ads để bật lại.":"Bật thông báo để biết ngay khi có khách mới chia cho mình."}
+$("bellB").onclick=async()=>{const b=$("bellB");b.disabled=true;$("bellTx").textContent="Đang bật thông báo…";
+ try{const perm=await Notification.requestPermission();if(perm!=="granted"){bellUI();return}
+  const r=await swReg();await navigator.serviceWorker.ready;
+  const s=(await r.pushManager.getSubscription())||await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64k(aInfo.push)});
+  try{localStorage.removeItem("ka_sub")}catch(e){}
+  if(!await subSave(s))throw 0;$("bell").hidden=true;toast("Đã bật thông báo trên máy này")}
+ catch(e){if(e==="auth")return;bellUI();$("bellTx").textContent="Chưa bật được thông báo, thử lại sau ít phút."}};
 addEventListener("visibilitychange",()=>{if(!document.hidden&&TK)aLoad(true)});
 setInterval(()=>{if(TK&&!aOpen&&!document.hidden&&!$("ov").classList.contains("on"))aLoad(true)},60000);
 if(TK&&ME)start();else $("gate").classList.add("on");
